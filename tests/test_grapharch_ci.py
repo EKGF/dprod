@@ -24,7 +24,8 @@ class GrapharchCITests(unittest.TestCase):
         self.assertFalse({'generator_version', 'generator_revision'} & set(config))
         dependabot = (ROOT / '.github/dependabot.yml').read_text()
         self.assertIn('package-ecosystem: "github-actions"', dependabot)
-        self.assertIn('interval: "daily"', dependabot)
+        self.assertIn('interval: cron', dependabot)
+        self.assertIn('cronjob: "10 20 * * *"', dependabot)
         # GraphArch releases several times a day; Dependabot's default cooldown
         # would hold every bump back, so the action is exempt from it.
         self.assertRegex(dependabot, r'(?s)cooldown:.*exclude:\s*- "EKGF/grapharch"')
