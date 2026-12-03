@@ -209,7 +209,8 @@ SIMPLE_EXTERNAL_TERMS: tuple[tuple[str, tuple[str, ...]], ...] = (
 #: ``"action": "odrl:display"``. A full IRI or a prefixed name still works.
 SIMPLE_VOCAB_VALUED_TERMS: frozenset[str] = frozenset({
     "odrl:action", "odrl:leftOperand", "odrl:operator",
-    "dprod:contractLifecycleStatus", "dprod:offerLifecycleStatus",
+    "dprod:dataProductLifecycleStatus", "dprod:contractLifecycleStatus",
+    "dprod:offerLifecycleStatus",
     "dprod:dutyState", "dprod:operandSource", "dprod:operandProperty",
 })
 

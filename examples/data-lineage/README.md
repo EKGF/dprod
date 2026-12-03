@@ -11,13 +11,13 @@ input port will point to another data product’s output port.
 This allows a user to query the lineage. 
 The data products all have URLs as identifiers, and properties all 
 connect to each other, so a query can walk from one data product to 
-the downstream data products that feed it.
+the upstream data products that feed it.
 
 One can follow the path that leads from one data product to
 another like this:
 
 ```text
-Data Product >> inputPort >> isAccessServiceOf >> isDistributionOf >> Input Data Product 
+Data Product >> inputPort >> ^outputPort >> Input Data Product
 ```
 
 The following example data has three data products that 
@@ -41,15 +41,15 @@ connect to each other through their input and output ports:
         }
       ],
       "outputPort": {
-        "id": "https://y.com/data-product/company-sales/port/2025-balance-sheet",
+        "id": "https://y.com/data-product/company-finance/port/2025-balance-sheet",
         "type": "DataService",
         "label": "Balance Sheet",
-        "endpointURL": "https://y.com/data-product/company-sales/port/2025-c",
+        "endpointURL": "https://y.com/data-product/company-finance/port/2025-balance-sheet",
         "isAccessServiceOf": {
           "type": "Distribution",
           "format": "https://www.iana.org/assignments/media-types/application/json",
           "isDistributionOf": {
-            "id": "https://y.com/data-product/company-sales/dataset/2025-balance-sheet",
+            "id": "https://y.com/data-product/company-finance/dataset/2025-balance-sheet",
             "type": "Dataset",
             "conformsTo": "https://y.com/schema/BalanceSheet"
           }
@@ -80,7 +80,7 @@ connect to each other through their input and output ports:
       "id": "https://y.com/data-product/company-hr",
       "type": "DataProduct",
       "outputPort": {
-        "id": "https://y.com/data-product/company-sales/port/2025-payroll",
+        "id": "https://y.com/data-product/company-hr/port/2025-payroll",
         "type": "DataService",
         "label": "Payroll",
         "endpointURL": "https://y.com/data-product/company-hr/port/2025-payroll",
@@ -88,7 +88,7 @@ connect to each other through their input and output ports:
           "type": "Distribution",
           "format": "https://www.iana.org/assignments/media-types/text/csv",
           "isDistributionOf": {
-            "id": "https://y.com/data-product/company-sales/dataset/2025-payroll",
+            "id": "https://y.com/data-product/company-hr/dataset/2025-payroll",
             "type": "Dataset",
             "label": "Payroll",
             "conformsTo": "https://y.com/schema/Payroll"
@@ -100,15 +100,17 @@ connect to each other through their input and output ports:
 }
 ```
 
+Every port and dataset lives under the IRI of the data product that publishes it,
+so an input port is identified by the output port of the product it reads from.
 Given this example data, starting at the data product
 `https://y.com/data-product/company-finance`, 
-one could walk the relationships to find the input data products that feed it:
+one could walk from each input port back to the data product whose output port
+it is, to find the input data products that feed it:
 
 ```text
 https://y.com/data-product/company-finance >> 
-    :inputPort >> 
-    :isAccessServiceOf >> 
-    :isDistributionOf >> [
+    dprod:inputPort >> 
+    ^dprod:outputPort >> [
         https://y.com/data-product/company-sales, 
         https://y.com/data-product/company-hr
     ]
@@ -118,14 +120,13 @@ In Linked Data, this would use a query such as:
 
 ```sparql
 PREFIX :      <https://y.com/data-product/>
-PREFIX rdfs:  <http://www.w3.org/2000/01/rdf-schema#>
 PREFIX dprod: <https://ekgf.org/dprod/spec/develop/>
 
-SELECT DISTINCT ?input
+SELECT DISTINCT ?inputProduct
 WHERE
-{ 
+{
   :company-finance dprod:inputPort ?inputPort .
-  ?inputPort dprod:isAccessServiceOf/dprod:isDistributionOf/rdfs:label ?input .
+  ?inputProduct dprod:outputPort ?inputPort .
 }
 ```
 

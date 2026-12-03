@@ -45,7 +45,7 @@ ex:policy a odrl:Set ;
         odrl:target ex:customerData ;
         odrl:constraint [
             a odrl:Constraint ;
-            odrl:leftOperand odrl:purpose ;
+            odrl:leftOperand ex:requestPurpose ;
             odrl:operator odrl:eq ;
             odrl:rightOperand ex:analytics
         ]
@@ -76,7 +76,7 @@ odrl:permission [
     odrl:target ex:transactionData ;
     odrl:constraint [
         a odrl:Constraint ;
-        odrl:leftOperand odrl:purpose ;
+        odrl:leftOperand ex:requestPurpose ;
         odrl:operator odrl:eq ;
         odrl:rightOperand ex:compliance
     ]
@@ -215,7 +215,7 @@ Constraints restrict when rules apply. An `odrl:Constraint` has three parts:
 ```turtle
 odrl:constraint [
     a odrl:Constraint ;
-    odrl:leftOperand odrl:purpose ;
+    odrl:leftOperand ex:requestPurpose ;
     odrl:operator odrl:eq ;
     odrl:rightOperand ex:analytics
 ] .
@@ -248,8 +248,8 @@ odrl:constraint [
 ```turtle
 odrl:constraint [
     a odrl:Constraint ;
-    odrl:leftOperand ex:retentionPeriod ;
-    odrl:operator odrl:lteq ;
+    odrl:leftOperand ex:retentionAge ;
+    odrl:operator odrl:gteq ;
     odrl:rightOperand "P7Y"^^xsd:duration
 ] .
 ```
@@ -285,7 +285,7 @@ receive the data, which need not be the requesting agent.
 
 | Operand | Source | Property | Values / Type |
 |---------|--------|----------|---------------|
-| `odrl:purpose` | `dprod:requestSource` | `odrl:purpose` | `analytics`, `research`, `compliance`, `operations` |
+| `ex:requestPurpose` | `dprod:requestSource` | `odrl:purpose` | `analytics`, `research`, `compliance`, `operations` |
 | `ex:environment` | `dprod:requestSource` | `ex:environment` | `production`, `staging`, `development`, `sandbox` |
 | `ex:processingMode` | `dprod:requestSource` | `ex:processingMode` | `human`, `automated`, `modelTraining`, `inference` |
 | `ex:legalBasis` | `dprod:requestSource` | `ex:legalBasis` | `consent`, `contract`, `legalObligation`, `vitalInterest`, `publicTask`, `legitimateInterest` |
@@ -317,7 +317,7 @@ facts about the world such as market hours.
 | `ex:market` | `dprod:stateSource` | `ex:market` | String (NYSE, LSE, etc.) |
 | `ex:isBenchmark` | `dprod:stateSource` | `ex:isBenchmark` | Boolean |
 | `ex:residency` | `dprod:stateSource` | `ex:residency` | String (country) |
-| `ex:retentionPeriod` | `dprod:stateSource` | `ex:retentionPeriod` | `xsd:duration` |
+| `ex:retentionAge` | `dprod:stateSource` | `ex:retentionAge` | `xsd:duration` |
 | `ex:expiry` | `dprod:stateSource` | `ex:expiry` | `xsd:dateTime` |
 | `ex:timeliness` | `dprod:stateSource` | `ex:timeliness` | `realtime`, `nearRealtime`, `delayed`, `endOfDay`, `historical` |
 | `ex:delayMinutes` | `dprod:stateSource` | `ex:delayMinutes` | Integer |
@@ -360,15 +360,17 @@ property `dprod:agent`, and standard `odrl:dateTime` uses `dprod:clock`.
 | `odrl:anonymize` | Remove identifying info | `includedIn use` |
 | `odrl:derive` | Create derived data | `includedIn use` |
 
-### DPROD-Specific Actions
+### Custom Actions (example profile)
 
-| Action | Definition | Parent |
+These actions are not DPROD terms. Each is minted in the `ex:` namespace and declared as an `odrl:Action` with `odrl:includedIn` its parent, in a profile the policy declares.
+
+| Action | Definition | Parent (`odrl:includedIn`) |
 |--------|------------|--------|
 | `ex:nonDisplay` | Automated/programmatic use | `use` |
-| `ex:conformTo` | Conform to schema/spec | None |
+| `ex:conformTo` | Conform to schema/spec | `use` |
 | `ex:log` | Log access | `inform` |
 | `ex:notify` | Notify parties | `inform` |
-| `ex:report` | Submit reports | `inform` |
+| `ex:reportUsage` | Submit reports | `inform` |
 | `ex:deliver` | Deliver data | `distribute` |
 | `ex:query` | Query/select | `read` |
 | `ex:export` | Export outside system | `distribute` |
@@ -394,7 +396,7 @@ odrl:constraint [
     odrl:and (
         [
             a odrl:Constraint ;
-            odrl:leftOperand odrl:purpose ;
+            odrl:leftOperand ex:requestPurpose ;
             odrl:operator odrl:eq ;
             odrl:rightOperand ex:compliance
         ]
@@ -418,13 +420,13 @@ odrl:constraint [
     odrl:or (
         [
             a odrl:Constraint ;
-            odrl:leftOperand odrl:purpose ;
+            odrl:leftOperand ex:requestPurpose ;
             odrl:operator odrl:eq ;
             odrl:rightOperand ex:compliance
         ]
         [
             a odrl:Constraint ;
-            odrl:leftOperand odrl:purpose ;
+            odrl:leftOperand ex:requestPurpose ;
             odrl:operator odrl:eq ;
             odrl:rightOperand ex:operations
         ]
@@ -472,7 +474,7 @@ ex:policy a odrl:Set ;
             odrl:and (
                 [
                     a odrl:Constraint ;
-                    odrl:leftOperand odrl:purpose ;
+                    odrl:leftOperand ex:requestPurpose ;
                     odrl:operator odrl:eq ;
                     odrl:rightOperand ex:analytics
                 ]
@@ -518,9 +520,9 @@ odrl:obligation [
     odrl:target ex:data ;
     odrl:constraint [
         a odrl:Constraint ;
-        odrl:leftOperand ex:retentionPeriod ;
-        odrl:operator odrl:gt ;
-        odrl:rightOperand "P5Y"^^xsd:duration
+        odrl:leftOperand ex:retentionAge ;
+        odrl:operator odrl:gteq ;
+        odrl:rightOperand "P7Y"^^xsd:duration
     ]
 ] .
 ```
@@ -547,17 +549,18 @@ odrl:obligation [
 ## 10. Policy Review Checklist
 
 1. Every policy declares `odrl:profile <https://ekgf.org/dprod/spec/develop/contracts/profile/>`
-2. Conflict strategy defaults to `odrl:conflict odrl:prohibit`, inherited from the profile; declare `odrl:conflict` on a policy only to override that default
+2. Conflict strategy defaults to `odrl:conflict odrl:prohibit`, inherited from the profile. This default deviates from ODRL §2.10 and is kept for backward compatibility; do not rely on it. Avoid overlapping permissions and prohibitions, or declare `odrl:conflict` on the policy
 3. A policy-level `odrl:target` is optional; when present it supplies the inherited target for rules that omit one
 4. Each permission and prohibition has exactly one `odrl:action` and at most one rule-level `odrl:target`; a rule with neither its own nor an inherited target applies to any asset
 5. Each duty has exactly one `odrl:action`
 6. Each constraint has `leftOperand`, `operator`, and `rightOperand`
 7. LogicalConstraints use exactly one of `odrl:and`, `odrl:or`, or `dprod:not`
-8. Every operand has exactly one `dprod:operandSource` and one IRI-valued `dprod:operandProperty`; no `dprod:path` is used
-9. Prohibitions cover the intended restrictions (prohibition overrides permission)
-10. Duties have appropriate deadlines where time-sensitive
-11. Classification and sensitivity values match the DPROD vocabulary
-12. Validate against SHACL shapes:
+8. Every operand has exactly one `dprod:operandSource` and one IRI-valued `dprod:operandProperty`; no `dprod:path` is used. The built-in `dprod:currentAgent` and `odrl:dateTime` are exempt: the profile vocabulary already binds them to the evaluation context. Bind your own minted operands rather than core ODRL ones, since a binding on a shared operand IRI applies in every graph it is merged into
+9. Every custom action is declared as an `odrl:Action` with `odrl:includedIn` in a profile the policy declares
+10. Prohibitions cover the intended restrictions (prohibition overrides permission)
+11. Duties have appropriate deadlines where time-sensitive
+12. Classification and sensitivity values match the DPROD vocabulary
+13. Validate against SHACL shapes:
 
 ```bash
 shacl validate --shapes dprod-contracts-shapes.ttl --data my-policy.ttl

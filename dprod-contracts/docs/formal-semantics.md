@@ -58,6 +58,20 @@ complete operational protocol layer.
 
 This document is **normative** for DPROD Contracts implementations.
 
+### 1.4 Relationship to ODRL 2.2
+
+The specification's section "Relationship to ODRL 2.2" (specification.md §8) lists each deliberate choice with the ODRL 2.2 clause it relates to. Those that change evaluation are:
+
+- **Default conflict strategy** (ODRL §2.10): the profile default is `odrl:prohibit` (§8), where ODRL's default is `odrl:invalid`. This is a deviation kept for backward compatibility. Relying on it is discouraged, because it silently suppresses permissions whenever a prohibition overlaps them; policies should avoid overlapping permissions and prohibitions, or declare `odrl:conflict` themselves.
+- **Duty parties** (ODRL §2.6.3): `subject` and `object` of a duty (§3.2) come from `dprod:subjectOfDuty` (the bearer, ODRL's duty assignee) and `dprod:objectOfDuty` (the beneficiary), not from `odrl:assignee`/`odrl:assigner` on the duty. In an Offer there is no policy assignee, so an unnamed bearer is the accepting party or the requesting agent.
+- **Duty state** (ODRL §2.6): `dprod:dutyState` records `Σ.state` for a duty instance (§4.1). It is computed here, never authored, and duty instances are not rules of the contract.
+- **Inheritance** (ODRL §2.9): `odrl:inheritFrom` is rejected. `prov:wasRevisionOf` and `dprod:acceptsOffer` are lineage only and contribute no rules.
+- **Deadlines** (ODRL §2.5): `deadline` is a fulfilment window (§5.3), relative to each occurrence on a scheduled duty (§5.5). It is not a constraint. An absolute limit on when a rule applies is an `odrl:dateTime` constraint with `odrl:lteq`; a retention period is a condition on `odrl:delayPeriod`.
+- **Operand bindings** (ODRL §2.5.1): bindings are facts about the operand IRI and become global when graphs merge, so they belong on profile- or enterprise-minted left operands (§11.1). The single binding on a core operand, `odrl:dateTime` to the clock, is intentional.
+- **Rule-level target** (ODRL §2.7.1): a rule's own `odrl:target` overrides the policy target rather than being combined with it (§3.4). ODRL only says the policy target is replicated; the override is a DPROD composition rule.
+- **Custom actions** (ODRL §3.1, §3.3): an action outside the ODRL Core Vocabulary MUST be declared as an `odrl:Action` with `odrl:includedIn` in a profile the policy declares; matching uses that hierarchy (§11.2).
+- **Negation** (ODRL §3.3): `dprod:not` is a unary logical operand added by the profile and a sub-property of `odrl:operand`; a core ODRL processor will not understand it.
+
 ---
 
 ## 2. Type System
@@ -281,7 +295,8 @@ State ::= Pending | Active | Fulfilled | Violated
 
 **Notes**:
 
-- The formal `State` domain contains evaluator-computed duty states only. It does not model authored data-product, offer, or contract lifecycle statuses; those are open SKOS concepts asserted through domain-specific subproperties of `dprod:lifecycleStatus` and remain outside evaluation state Σ.
+- The formal `State` domain contains evaluator-computed duty states only. Its four values are the concepts of `dprod:DutyStateScheme` (`dprod:Pending`, `dprod:Active`, `dprod:Fulfilled`, `dprod:Violated`). It does not model authored data-product, offer, or contract lifecycle statuses; those are open SKOS concepts (for example from `dprod:DataContractLifecycleStatus`) asserted through domain-specific subproperties of `dprod:lifecycleStatus`. They have no transitions and remain outside evaluation state Σ.
+- `dprod:dutyState` records `Σ.state(d)` for a duty instance `d`. It is evaluator output, never authored, and a duty instance is not part of the contract (§1.4).
 - Terminal states (`Fulfilled`, `Violated`) are permanent — see §9.4.
 
 **Initial state** Σ₀:
@@ -749,7 +764,7 @@ resolve(op, Env) =
 - Bounded evaluation (one indexed graph lookup per operand)
 
 Profiles define domain-specific bindings:
-* `purpose` → `(requestSource, odrl:purpose)`
+* `ex:requestPurpose` → `(requestSource, odrl:purpose)`
 * `classification` → `(requestSource, ex:classification)`
 * `recipientType` → `(requestSource, ex:recipientType)`
 * `marketOpen` → `(stateSource, ex:marketOpen)`
@@ -990,7 +1005,7 @@ DPROD Contracts uses the following conflict resolution strategy by default:
 Prohibition > Permission
 ```
 
-If both a prohibition and permission match, the prohibition wins. This default is declared once on the DPROD profile as `odrl:conflict odrl:prohibit`. A policy may override it by declaring its own `odrl:conflict` (for example `odrl:perm`), in which case that policy's strategy applies to its rules instead.
+If both a prohibition and permission match, the prohibition wins. This default is declared once on the DPROD profile as `odrl:conflict odrl:prohibit`. A policy may override it by declaring its own `odrl:conflict` (for example `odrl:perm`), in which case that policy's strategy applies to its rules instead. The default deviates from ODRL §2.10, whose default is `odrl:invalid`, and relying on it is discouraged (§1.4).
 
 ### 8.2 Algorithm
 
@@ -1179,9 +1194,12 @@ Under these constraints, `Eval` is **total**: it terminates for all well-formed 
 
 ### 11.1 Left Operands
 
-Profiles bind operands to one direct property on one normalized source. Standard
-ODRL operands can be extended in place; domain-specific operands are declared as
-new `odrl:LeftOperand` instances:
+Profiles bind operands to one direct property on one normalized source. A binding
+is a statement about the operand IRI, so a binding placed on a standard ODRL
+operand holds in every graph it is merged into. Domain-specific operands are
+therefore declared as new, profile- or enterprise-minted `odrl:LeftOperand`
+instances; the profile vocabulary binds only `dprod:currentAgent` and
+`odrl:dateTime` (§1.4):
 
 ```turtle
 # Built-in context values
@@ -1329,7 +1347,7 @@ ex:agreement a odrl:Agreement ;
         a odrl:Duty ;
         dprod:subjectOfDuty ex:analyticsTeam ;
         dprod:objectOfDuty ex:dataTeam ;
-        odrl:action ex:report ;
+        odrl:action ex:reportUsage ;
         odrl:target ex:usageStats ;
         dprod:deadline "P30D"^^xsd:duration
     ] ;

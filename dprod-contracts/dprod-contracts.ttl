@@ -32,7 +32,7 @@ dct:license a owl:AnnotationProperty .
 
     Uses ODRL terms for all standard constructs (Rule types, Policy types,
     Constraint types, operators, core properties). Adds only:
-    - Explicit duty lifecycle (Pending -> Active -> Fulfilled/Violated)
+    - Evaluator-computed duty state (Pending -> Active -> Fulfilled/Violated)
     - Deadline property on odrl:Duty
     - Reusable schedules with pluggable, explicitly identified formats
     - Duty party roles (subject = duty bearer, object = affected party)
@@ -75,6 +75,7 @@ dprod:DataOffer
   rdfs:isDefinedBy dprod: ;
   rdfs:label "data offer" ;
   rdfs:subClassOf odrl:Offer ;
+  owl:disjointWith odrl:Privacy , odrl:Request , odrl:Ticket , odrl:Assertion ;
 .
 
 dprod:DataContract
@@ -88,7 +89,7 @@ dprod:DataContract
   rdfs:isDefinedBy dprod: ;
   rdfs:label "data contract" ;
   rdfs:subClassOf odrl:Agreement ;
-  owl:disjointWith dprod:DataOffer ;
+  owl:disjointWith dprod:DataOffer , odrl:Privacy , odrl:Request , odrl:Ticket , odrl:Assertion ;
 .
 
 dprod:EvaluationContext
@@ -201,9 +202,12 @@ dprod:PosixCrontabScheduleFormat
 
 
 ############################# DPROD Lifecycle Status Vocabulary #########################
-# An optional skos:ConceptScheme covering common values. Implementations are free
-# to use it as-is, extend it, or substitute a different vocabulary. Authored
-# lifecycle statuses and evaluator-computed duty state remain distinct properties.
+# Two optional skos:ConceptSchemes. dprod:DataContractLifecycleStatus holds
+# common authored statuses for offers and contracts; implementations are free
+# to use it as-is, extend it, or substitute a different vocabulary.
+# dprod:DutyStateScheme holds the evaluator-computed duty states. Authored
+# lifecycle statuses and evaluator-computed duty state remain distinct
+# properties with distinct schemes.
 
 
 dprod:DataContractLifecycleStatus
@@ -211,11 +215,88 @@ dprod:DataContractLifecycleStatus
   dct:title "DPROD Data Contract Lifecycle Status"@en ;
   rdfs:label "DPROD data contract lifecycle status" ;
   dct:description
-    """Optional reference concept scheme covering common statuses (Pending,
-    Active, Fulfilled, Violated). It can be used with authored offer and contract
-    lifecycle-status properties. Implementations are free to use it, extend it,
-    or use a different skos:ConceptScheme entirely. dprod:dutyState is an
-    evaluator-computed state and is not part of the lifecycle-status hierarchy."""@en ;
+    """Optional reference concept scheme of authored statuses for data offers
+    and data contracts (draft, published, in force, withdrawn, superseded,
+    expired). It is used with dprod:offerLifecycleStatus and
+    dprod:contractLifecycleStatus. Implementations are free to use it, extend
+    it, or use a different skos:ConceptScheme entirely. Offer and contract
+    statuses are authored; no evaluator computes them or transitions between
+    them."""@en ;
+  rdfs:isDefinedBy dprod: ;
+  skos:hasTopConcept dprod:Draft , dprod:Published , dprod:InForce ,
+    dprod:Withdrawn , dprod:Superseded , dprod:Expired ;
+.
+
+dprod:Draft
+  a skos:Concept ;
+  rdfs:isDefinedBy dprod: ;
+  rdfs:label "draft" ;
+  skos:prefLabel "draft"@en ;
+  skos:definition "Being prepared and not yet published or in force. Used for both offers and contracts."@en ;
+  skos:inScheme dprod:DataContractLifecycleStatus ;
+  skos:topConceptOf dprod:DataContractLifecycleStatus ;
+.
+
+dprod:Published
+  a skos:Concept ;
+  rdfs:isDefinedBy dprod: ;
+  rdfs:label "published" ;
+  skos:prefLabel "published"@en ;
+  skos:definition "Made available by the provider and open to acceptance. Used mainly for offers."@en ;
+  skos:inScheme dprod:DataContractLifecycleStatus ;
+  skos:topConceptOf dprod:DataContractLifecycleStatus ;
+.
+
+dprod:InForce
+  a skos:Concept ;
+  rdfs:isDefinedBy dprod: ;
+  rdfs:label "in force" ;
+  skos:prefLabel "in force"@en ;
+  skos:definition "Agreed and binding on its parties. Used mainly for contracts."@en ;
+  skos:inScheme dprod:DataContractLifecycleStatus ;
+  skos:topConceptOf dprod:DataContractLifecycleStatus ;
+.
+
+dprod:Withdrawn
+  a skos:Concept ;
+  rdfs:isDefinedBy dprod: ;
+  rdfs:label "withdrawn" ;
+  skos:prefLabel "withdrawn"@en ;
+  skos:definition "Taken out of availability by the provider and no longer open to acceptance; contracts that already accepted it are unaffected. Used mainly for offers."@en ;
+  skos:inScheme dprod:DataContractLifecycleStatus ;
+  skos:topConceptOf dprod:DataContractLifecycleStatus ;
+.
+
+dprod:Superseded
+  a skos:Concept ;
+  rdfs:isDefinedBy dprod: ;
+  rdfs:label "superseded" ;
+  skos:prefLabel "superseded"@en ;
+  skos:definition "Replaced by a newer version, typically linked with prov:wasRevisionOf. Used for both offers and contracts."@en ;
+  skos:inScheme dprod:DataContractLifecycleStatus ;
+  skos:topConceptOf dprod:DataContractLifecycleStatus ;
+.
+
+dprod:Expired
+  a skos:Concept ;
+  rdfs:isDefinedBy dprod: ;
+  rdfs:label "expired" ;
+  skos:prefLabel "expired"@en ;
+  skos:definition "Past its expiration date and no longer binding. Used mainly for contracts."@en ;
+  skos:inScheme dprod:DataContractLifecycleStatus ;
+  skos:topConceptOf dprod:DataContractLifecycleStatus ;
+.
+
+
+dprod:DutyStateScheme
+  a skos:ConceptScheme ;
+  dct:title "DPROD Duty State"@en ;
+  rdfs:label "DPROD duty state" ;
+  dct:description
+    """Concept scheme of the duty states an evaluator computes (pending, active,
+    fulfilled, violated), used as values of dprod:dutyState. The duty state
+    machine in the formal semantics transitions between them. Implementations
+    may use a different state vocabulary."""@en ;
   rdfs:isDefinedBy dprod: ;
   skos:hasTopConcept dprod:Pending , dprod:Active , dprod:Fulfilled , dprod:Violated ;
 .
@@ -226,7 +307,9 @@ dprod:Pending
   rdfs:isDefinedBy dprod: ;
   rdfs:label "pending" ;
   skos:prefLabel "pending"@en ;
-  skos:topConceptOf dprod:DataContractLifecycleStatus ;
+  skos:definition "The duty's activation condition is not yet satisfied, so the duty does not yet require its action."@en ;
+  skos:inScheme dprod:DutyStateScheme ;
+  skos:topConceptOf dprod:DutyStateScheme ;
 .
 
 dprod:Active
@@ -235,7 +318,9 @@ dprod:Active
   rdfs:isDefinedBy dprod: ;
   rdfs:label "active" ;
   skos:prefLabel "active"@en ;
-  skos:topConceptOf dprod:DataContractLifecycleStatus ;
+  skos:definition "The duty's activation condition is satisfied and its action is required but not yet performed."@en ;
+  skos:inScheme dprod:DutyStateScheme ;
+  skos:topConceptOf dprod:DutyStateScheme ;
 .
 
 dprod:Fulfilled
@@ -244,7 +329,9 @@ dprod:Fulfilled
   rdfs:isDefinedBy dprod: ;
   rdfs:label "fulfilled" ;
   skos:prefLabel "fulfilled"@en ;
-  skos:topConceptOf dprod:DataContractLifecycleStatus ;
+  skos:definition "The required action was performed within the duty's window. Terminal."@en ;
+  skos:inScheme dprod:DutyStateScheme ;
+  skos:topConceptOf dprod:DutyStateScheme ;
 .
 
 dprod:Violated
@@ -253,7 +340,9 @@ dprod:Violated
   rdfs:isDefinedBy dprod: ;
   rdfs:label "violated" ;
   skos:prefLabel "violated"@en ;
-  skos:topConceptOf dprod:DataContractLifecycleStatus ;
+  skos:definition "The duty's deadline passed without the required action being performed. Terminal."@en ;
+  skos:inScheme dprod:DutyStateScheme ;
+  skos:topConceptOf dprod:DutyStateScheme ;
 .
 
 
@@ -264,8 +353,10 @@ dprod:offerLifecycleStatus
   a owl:ObjectProperty ;
   dct:description "Where this offer sits in its publication lifecycle — typically drafted, published, withdrawn, or superseded; assigned by the publisher."@en ;
   rdfs:comment
-    """Value is any skos:Concept; dprod:DataContractLifecycleStatus is one
-    example concept scheme shipped with DPROD."""@en ;
+    """Value is any skos:Concept and is authored, never computed.
+    dprod:DataContractLifecycleStatus is an optional scheme shipped with DPROD;
+    its dprod:Draft, dprod:Published, dprod:Withdrawn and dprod:Superseded
+    concepts apply to offers."""@en ;
   rdfs:isDefinedBy dprod: ;
   rdfs:subPropertyOf dprod:lifecycleStatus ;
   rdfs:domain dprod:DataOffer ;
@@ -277,8 +368,10 @@ dprod:contractLifecycleStatus
   a owl:ObjectProperty ;
   dct:description "Where this contract sits in its administrative lifecycle — typically pre-effective, in force, completed, or breached; assigned by the contract management process."@en ;
   rdfs:comment
-    """Value is any skos:Concept; dprod:DataContractLifecycleStatus is one
-    example concept scheme shipped with DPROD."""@en ;
+    """Value is any skos:Concept and is authored, never computed.
+    dprod:DataContractLifecycleStatus is an optional scheme shipped with DPROD;
+    its dprod:Draft, dprod:InForce, dprod:Superseded and dprod:Expired
+    concepts apply to contracts."""@en ;
   rdfs:isDefinedBy dprod: ;
   rdfs:subPropertyOf dprod:lifecycleStatus ;
   rdfs:domain dprod:DataContract ;
@@ -290,8 +383,11 @@ dprod:dutyState
   a owl:ObjectProperty ;
   dct:description "The latest evaluation result for this duty, computed by an evaluator from observable facts; recomputed on demand rather than authored."@en ;
   rdfs:comment
-    """Value is any skos:Concept. The state machine in formal-semantics §5 is
-    one possible interpretation. Implementations are free to use a different
+    """Value is any skos:Concept; dprod:DutyStateScheme holds the four states
+    (Pending, Active, Fulfilled, Violated) that the state machine in
+    formal-semantics §5 transitions between. That state machine is one
+    possible interpretation. The property records evaluator output for a duty
+    instance and is never authored in a contract. Implementations are free to use a different
     state vocabulary and/or state machine. This evaluator-computed property is
     deliberately separate from the authored dprod:lifecycleStatus hierarchy."""@en ;
   rdfs:isDefinedBy dprod: ;
@@ -404,7 +500,7 @@ dprod:subjectOfDuty
   rdfs:subPropertyOf odrl:function ;
   rdfs:domain odrl:Duty ;
   rdfs:range odrl:Party ;
-  rdfs:label "subject" ;
+  rdfs:label "subject of duty" ;
 .
 
 dprod:objectOfDuty
@@ -416,7 +512,7 @@ dprod:objectOfDuty
   rdfs:subPropertyOf odrl:function ;
   rdfs:domain odrl:Duty ;
   rdfs:range odrl:Party ;
-  rdfs:label "object" ;
+  rdfs:label "object of duty" ;
 .
 
 dprod:operandSource
@@ -493,8 +589,12 @@ dprod:not
   a owl:ObjectProperty ;
   dct:description "Logical negation on a constraint."@en ;
   rdfs:comment
-    """ODRL defines odrl:and and odrl:or on LogicalConstraint but lacks
-    negation. DPROD adds dprod:not following the same pattern."""@en ;
+    """ODRL defines odrl:and, odrl:or, odrl:xone and odrl:andSequence on
+    LogicalConstraint but lacks negation. DPROD adds dprod:not as a unary
+    logical operand, as ODRL 2.2 §3.3 allows a profile to do. It is a
+    sub-property of odrl:operand. A core ODRL processor that does not know
+    this profile will not understand it."""@en ;
+  rdfs:subPropertyOf odrl:operand ;
   skos:example """_:lc a odrl:LogicalConstraint ;
     dprod:not _:c1 .""" ;
   rdfs:isDefinedBy dprod: ;

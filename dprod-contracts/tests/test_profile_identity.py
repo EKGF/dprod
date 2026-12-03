@@ -4,7 +4,7 @@ import json
 import unittest
 
 from pyshacl import validate
-from rdflib import Graph, Namespace, RDF, OWL, URIRef
+from rdflib import Graph, Literal, Namespace, RDF, OWL, URIRef
 
 ROOT = Path(__file__).resolve().parents[2]
 CONTRACTS = ROOT / "dprod-contracts"
@@ -13,7 +13,7 @@ PROF = Namespace("http://www.w3.org/ns/dx/prof/")
 SH = Namespace("http://www.w3.org/ns/shacl#")
 DPROD_ONTOLOGY = URIRef("https://ekgf.org/dprod/spec/develop/")
 CONTRACTS_PROFILE = URIRef("https://ekgf.org/dprod/spec/develop/contracts/profile/")
-PROFILE_GROUP = URIRef("https://ekgf.org/dprod/spec/develop/contracts/shapes/ProfilePropertyGroup")
+PROFILE_SHAPE = URIRef("https://ekgf.org/dprod/spec/develop/contracts/shapes/ProfilePropertyShape")
 
 
 class ContractsProfileIdentityTest(unittest.TestCase):
@@ -39,8 +39,8 @@ class ContractsProfileIdentityTest(unittest.TestCase):
         shapes = Graph()
         shapes.add((URIRef("urn:profile-test"), RDF.type, SH.NodeShape))
         shapes.add((URIRef("urn:profile-test"), SH.targetNode, URIRef("urn:policy")))
-        shapes.add((URIRef("urn:profile-test"), SH.property, PROFILE_GROUP))
-        for triple in self.shapes.triples((PROFILE_GROUP, None, None)):
+        shapes.add((URIRef("urn:profile-test"), SH.property, PROFILE_SHAPE))
+        for triple in self.shapes.triples((PROFILE_SHAPE, None, None)):
             shapes.add(triple)
         for identifier, expected in [(CONTRACTS_PROFILE, True), (DPROD_ONTOLOGY, False)]:
             with self.subTest(identifier=identifier):
@@ -54,7 +54,11 @@ class ContractsProfileIdentityTest(unittest.TestCase):
         self.assertTrue(validate(data, shacl_graph=shapes)[0], "multiple profile identifiers remain permitted")
 
     def test_profile_artifacts_reference_existing_root_publication_downloads(self):
-        artifacts = set(self.profile.objects(None, PROF.hasArtifact))
+        artifacts = {
+            artifact
+            for artifact in self.profile.objects(None, PROF.hasArtifact)
+            if str(artifact).endswith(".ttl")
+        }
         expected = {
             URIRef("https://ekgf.org/dprod/spec/develop/dprod-contracts.ttl"),
             URIRef("https://ekgf.org/dprod/spec/develop/dprod-contracts-shapes.ttl"),
@@ -62,6 +66,20 @@ class ContractsProfileIdentityTest(unittest.TestCase):
         self.assertEqual(expected, artifacts)
         for artifact in artifacts:
             self.assertTrue((CONTRACTS / str(artifact).rsplit("/", 1)[1]).is_file())
+
+    def test_profile_points_to_the_human_readable_specification(self):
+        role = Namespace("http://www.w3.org/ns/dx/prof/role/")
+        descriptors = list(self.profile.subjects(PROF.hasRole, role.specification))
+        self.assertEqual(1, len(descriptors))
+        self.assertEqual(
+            [URIRef("https://ekgf.org/dprod/spec/develop/specification/#data-contracts")],
+            list(self.profile.objects(descriptors[0], PROF.hasArtifact)),
+        )
+
+    def test_base_specification_identifier_is_a_literal(self):
+        identifiers = list(self.profile.objects(ODRL.core, URIRef("http://purl.org/dc/terms/identifier")))
+        self.assertEqual(1, len(identifiers))
+        self.assertIsInstance(identifiers[0], Literal)
 
     def test_all_shipped_policy_examples_use_the_distinct_identifier(self):
         examples = Graph()

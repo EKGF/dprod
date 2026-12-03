@@ -1,7 +1,9 @@
 {
   "@context": [
     "https://ekgf.org/dprod/spec/develop/dprod-simple.jsonld",
-    { "ex": "https://example.org/" }
+    {
+      "ex": "https://example.org/"
+    }
   ],
   "id": "ex:hrDataAccessPolicy",
   "type": "Set",
@@ -16,12 +18,14 @@
       "constraint": {
         "type": "Constraint",
         "leftOperand": {
-          "id": "odrl:purpose",
+          "id": "ex:requestPurpose",
           "operandSource": "requestSource",
           "operandProperty": "odrl:purpose"
         },
         "operator": "eq",
-        "rightOperand": { "id": "ex:analytics" }
+        "rightOperand": {
+          "id": "ex:analytics"
+        }
       }
     },
     {
@@ -31,9 +35,11 @@
       "action": "read",
       "constraint": {
         "type": "Constraint",
-        "leftOperand": "odrl:purpose",
+        "leftOperand": "ex:requestPurpose",
         "operator": "eq",
-        "rightOperand": { "id": "ex:compliance" }
+        "rightOperand": {
+          "id": "ex:compliance"
+        }
       }
     }
   ],
@@ -41,7 +47,12 @@
     {
       "type": "Duty",
       "label": "Access to confidential data must be logged within an hour",
-      "action": "ex:log",
+      "action": {
+        "id": "ex:log",
+        "type": "Action",
+        "label": "log",
+        "includedIn": "odrl:inform"
+      },
       "target": "ex:accessLog",
       "constraint": {
         "type": "Constraint",
@@ -51,23 +62,31 @@
           "operandProperty": "ex:classification"
         },
         "operator": "eq",
-        "rightOperand": { "id": "ex:confidential" }
+        "rightOperand": {
+          "id": "ex:confidential"
+        }
       },
-      "deadline": { "@value": "PT1H", "type": "xsd:duration" }
+      "deadline": {
+        "@value": "PT1H",
+        "type": "xsd:duration"
+      }
     },
     {
       "type": "Duty",
-      "label": "Delete after 7 years",
+      "label": "Delete once the data has been kept for 7 years",
       "action": "delete",
       "constraint": {
         "type": "Constraint",
         "leftOperand": {
-          "id": "ex:retentionPeriod",
+          "id": "ex:retentionAge",
           "operandSource": "stateSource",
-          "operandProperty": "ex:retentionPeriod"
+          "operandProperty": "ex:retentionAge"
         },
-        "operator": "gt",
-        "rightOperand": { "@value": "P7Y", "type": "xsd:duration" }
+        "operator": "gteq",
+        "rightOperand": {
+          "@value": "P7Y",
+          "type": "xsd:duration"
+        }
       }
     }
   ],
@@ -91,8 +110,12 @@
         "operator": "isNoneOf",
         "rightOperand": {
           "@list": [
-            { "id": "ex:production" },
-            { "id": "ex:staging" }
+            {
+              "id": "ex:production"
+            },
+            {
+              "id": "ex:staging"
+            }
           ]
         }
       }
@@ -113,7 +136,9 @@
                 "operandProperty": "ex:processingMode"
               },
               "operator": "eq",
-              "rightOperand": { "id": "ex:modelTraining" }
+              "rightOperand": {
+                "id": "ex:modelTraining"
+              }
             },
             {
               "type": "LogicalConstraint",
@@ -121,7 +146,9 @@
                 "type": "Constraint",
                 "leftOperand": "ex:environment",
                 "operator": "eq",
-                "rightOperand": { "id": "ex:isolated" }
+                "rightOperand": {
+                  "id": "ex:isolated"
+                }
               }
             }
           ]

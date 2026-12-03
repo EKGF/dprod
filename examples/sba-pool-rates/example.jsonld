@@ -7,9 +7,9 @@
   "type": "DataProduct",
   "identifier": "sba-pool-rates",
   "title": "SBA Pool Rates",
-  "description": "Rates for SBA Pool that are Mortgage Backed Securities. The data product is provided through 3 ports, one of them proving all SBA pool rates through a query to a database, another port providing EMEA only rates through an api and another one providing US only rates through a Kafka topic",
+  "description": "Rates for SBA Pool that are Mortgage Backed Securities. The data product is provided through 3 ports, one of them providing all SBA pool rates through a query to a database, another port providing EMEA only rates through an api and another one providing US only rates through a Kafka topic",
   "dataProductOwner": "https://www.schema.xxx/person/johnSmith",
-  "dataProductLifecycleStatus": "https://ekgf.org/dprod/spec/develop/data/lifecycle-status/Consume",
+  "dataProductLifecycleStatus": "Consume",
   "outputPort": [
     {
       "id": "https://y.com/service/sba-pool-rate-tabular-prod1",
@@ -48,7 +48,7 @@
           "type": "Dataset",
           "identifier": "sba-pool-rate-emea",
           "description": "SBA pool data that cover EMEA accessed through an api",
-          "spatial": "https://y.com/country/EMEA",
+          "spatial": "https://y.com/region/EMEA",
           "conformsTo": "https://spec.edmcouncil.org/fibo/ontology/SEC/Debt/MortgageBackedSecurities/SBA-Pool"
         }
       }

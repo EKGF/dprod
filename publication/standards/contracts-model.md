@@ -26,8 +26,10 @@ The lifecycle of an offer or a contract is recorded with
 [`dprod:contractLifecycleStatus`](https://ekgf.org/dprod/spec/develop/contractLifecycleStatus). Both are
 sub-properties of the core `dprod:lifecycleStatus` and take any `skos:Concept`;
 DPROD ships `dprod:DataContractLifecycleStatus`, an optional concept scheme with the values
-`dprod:Pending`, `dprod:Active`, `dprod:Fulfilled` and
-`dprod:Violated`, which an enterprise may use, extend or replace.
+`dprod:Draft`, `dprod:Published`, `dprod:InForce`, `dprod:Withdrawn`, `dprod:Superseded` and
+`dprod:Expired`, which an enterprise may use, extend or replace. These statuses are authored;
+no evaluator computes them. The computed duty states `dprod:Pending`, `dprod:Active`,
+`dprod:Fulfilled` and `dprod:Violated` belong to a separate scheme, `dprod:DutyStateScheme`.
 
 A DPROD-aware evaluator answers the question "may this agent perform this action on this asset now?"
 It never reads a live graph while doing so. Instead the caller assembles one immutable
@@ -56,7 +58,7 @@ links to the offer it accepts.
     "assigner": "ex:tradingDataTeam",
     "assignee": "ex:analyticsTeam",
     "target": "ex:marketPrices",
-    "contractLifecycleStatus": "Active",
+    "contractLifecycleStatus": "InForce",
     "effectiveDate": "2026-01-15T00:00:00Z",
     "expirationDate": "2026-12-31T23:59:59Z",
     "permission": {
@@ -70,7 +72,7 @@ links to the offer it accepts.
       "profile": "https://ekgf.org/dprod/spec/develop/contracts/profile/",
       "assigner": "ex:tradingDataTeam",
       "target": "ex:marketPrices",
-      "offerLifecycleStatus": "Active",
+      "offerLifecycleStatus": "Published",
       "obligation": {
         "type": "Duty",
         "subjectOfDuty": "ex:tradingDataTeam",
@@ -92,7 +94,7 @@ links to the offer it accepts.
 ODRL terms are written as plain names, in the same way DCAT terms are in a data product description.
 The context knows that an action, an operator or a status names a vocabulary term, so
 `"action": "display"` denotes `odrl:display` and
-`"contractLifecycleStatus": "Active"` denotes `dprod:Active`. The offer is shown nested
+`"contractLifecycleStatus": "InForce"` denotes `dprod:InForce`. The offer is shown nested
 inside the contract for readability. In practice a provider publishes the offer once, as its own
 resource, and each contract that accepts it refers to it by identifier.
 The full version of this example, with the domain vocabulary, the parties and the evaluated duty

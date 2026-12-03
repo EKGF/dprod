@@ -1,16 +1,16 @@
 The Data Product provides to the consumers (dprod:outputDataset) datasets
 defined based on [DCAT](https://www.w3.org/TR/vocab-dcat-3/).
-Datasets should be described ([dcat:conforms](https://www.w3.org/TR/vocab-dcat-2/#Property:resource_conforms_to)) with logical models. 
+Datasets should be described ([dct:conformsTo](https://www.w3.org/TR/vocab-dcat-2/#Property:resource_conforms_to)) with logical models. 
 Logical models describe business entities and their properties (attributes 
 and relationships) with consistent business terms and they are technology independent.
 Ideally, logical models are based on existing standards eg, [FIBO](https://spec.edmcouncil.org/fibo/ontology), [CDM](https://www.finos.org/common-domain-model) etc.
 If a logical model does not exist to describe the dataset, then the dataset publisher 
 can create one, preferably by using SHACL modelling language:
 
-Example of a Dataset conforming to a SHACL Schema:
+Example of a Dataset conforming to a SHACL Schema (the dataset of the Equity Trade Euronext Paris data product in `example.jsonld`):
 
 ```text
-exampleDataset dcat:conforms exampleSchema:DatasetLogicalSchema.
+<https://y.com/products/equity-trade-euronext-paris/datasets/trades> dct:conformsTo exampleSchema:DatasetLogicalSchema .
 exampleSchema:DatasetLogicalSchema a owl:Ontology, dct:Standard.
 ```
 
