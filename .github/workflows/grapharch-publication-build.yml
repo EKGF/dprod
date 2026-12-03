@@ -35,7 +35,7 @@ jobs:
       # asserts it); Dependabot bumps both lines in one PR.
       - name: Install the pinned GraphArch release
         id: grapharch
-        uses: EKGF/grapharch@4963a381697b4a27afe0eda0b93b70f9139cbc03 # v0.2.49
+        uses: EKGF/grapharch@84e1a6341f6a1dfb0b9055a5860f3e7f451e82c7 # v0.2.51
         with:
           mode: install
       - uses: actions/setup-python@v7
