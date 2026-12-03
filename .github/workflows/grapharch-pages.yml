@@ -47,7 +47,7 @@ jobs:
       # The engine pin lives in this step so that Dependabot can bump it.
       - name: Install the pinned GraphArch release
         id: grapharch
-        uses: EKGF/grapharch@01eb307e6c4b384782237c3fe58ba04cb624474a # v0.2.22
+        uses: EKGF/grapharch@84e1a6341f6a1dfb0b9055a5860f3e7f451e82c7 # v0.2.51
         with:
           mode: install
       - uses: actions/setup-python@v7
