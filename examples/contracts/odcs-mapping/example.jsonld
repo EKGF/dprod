@@ -10,29 +10,39 @@
   "profile": "https://ekgf.org/dprod/spec/develop/contracts/profile/",
   "assigner": "ex:sellerDataTeam",
   "target": "ex:sellerData",
-  "offerLifecycleStatus": "Active",
+  "offerLifecycleStatus": "Published",
   "effectiveDate": "2022-05-12T09:30:10-08:00",
   "expirationDate": "2032-05-12T09:30:10-08:00",
   "obligation": [
     {
       "type": "Duty",
-      "label": "slaProperties frequency + timeOfAvailability: daily, by 09:00",
+      "label": "slaProperties frequency + timeOfAvailability: daily, available by 09:00 UTC-8",
       "subjectOfDuty": "ex:sellerDataTeam",
-      "action": "ex:deliver",
+      "action": {
+        "id": "ex:deliver",
+        "type": "Action",
+        "label": "deliver",
+        "includedIn": "odrl:distribute"
+      },
       "schedule": {
-        "id": "ex:dailyAt0900",
+        "id": "ex:dailyAtMidnightUtcMinus8",
         "type": "Schedule",
         "conformsTo": "dprod:Rfc5545ScheduleFormat",
-        "scheduleExpression": "DTSTART;TZID=Europe/London:20260101T090000\nRRULE:FREQ=DAILY"
+        "scheduleExpression": "DTSTART;TZID=Etc/GMT+8:20260101T000000\nRRULE:FREQ=DAILY"
       },
-      "deadline": { "@value": "PT1H", "type": "xsd:duration" }
+      "deadline": { "@value": "PT9H", "type": "xsd:duration" }
     },
     {
       "type": "Duty",
-      "label": "quality nullValues mustBe 0, checked nightly",
+      "label": "quality nullValues mustBe 0, schedule 0 20 * * *",
       "subjectOfDuty": "ex:sellerDataTeam",
       "action": {
-        "rdf:value": { "id": "ex:conformTo" },
+        "rdf:value": {
+          "id": "ex:conformTo",
+          "type": "Action",
+          "label": "conform to",
+          "includedIn": "odrl:use"
+        },
         "refinement": {
           "type": "Constraint",
           "leftOperand": {
@@ -44,25 +54,28 @@
           "rightOperand": { "@value": "100", "type": "xsd:decimal" }
         }
       },
+      "target": "ex:tblCorePayments",
       "schedule": {
         "id": "ex:nightlyAt2000",
         "type": "Schedule",
-        "conformsTo": "dprod:Rfc5545ScheduleFormat",
-        "scheduleExpression": "DTSTART;TZID=Europe/London:20260101T200000\nRRULE:FREQ=DAILY"
+        "conformsTo": "dprod:PosixCrontabScheduleFormat",
+        "scheduleExpression": "0 20 * * *",
+        "scheduleTimeZone": "Etc/GMT+8"
       }
     },
     {
       "type": "Duty",
-      "label": "slaProperties retention: delete after 3 years",
+      "label": "slaProperties retention 3 y: delete once kept for 3 years",
+      "subjectOfDuty": "ex:sellerDataTeam",
       "action": "delete",
       "constraint": {
         "type": "Constraint",
         "leftOperand": {
-          "id": "ex:retentionPeriod",
+          "id": "ex:retentionAge",
           "operandSource": "stateSource",
-          "operandProperty": "ex:retentionPeriod"
+          "operandProperty": "ex:retentionAge"
         },
-        "operator": "gt",
+        "operator": "gteq",
         "rightOperand": { "@value": "P3Y", "type": "xsd:duration" }
       }
     }
@@ -70,12 +83,22 @@
   "permission": {
     "type": "Permission",
     "label": "roles: microstrategy_user_opr, access: read",
-    "assignee": "ex:reportingUsers",
+    "assignee": "ex:microstrategyUsers",
     "action": "read"
   },
   "prohibition": {
     "type": "Prohibition",
     "label": "description.limitations: no buyer information",
-    "action": "derive"
+    "action": "use",
+    "constraint": {
+      "type": "Constraint",
+      "leftOperand": {
+        "id": "ex:requestPurpose",
+        "operandSource": "requestSource",
+        "operandProperty": "odrl:purpose"
+      },
+      "operator": "eq",
+      "rightOperand": { "id": "ex:buyerAnalytics" }
+    }
   }
 }

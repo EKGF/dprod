@@ -11,6 +11,7 @@
       "assigner": "ex:dataPlatformTeam",
       "assignee": "ex:tradingDivision",
       "target": ["ex:marketPrices", "ex:referenceData", "ex:riskMetrics"],
+      "contractLifecycleStatus": "InForce",
       "permission": [
         {
           "type": "Permission",

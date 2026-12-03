@@ -2,7 +2,7 @@ from pathlib import Path
 import re
 import unittest
 
-from rdflib import Graph, Namespace, URIRef
+from rdflib import Graph, Namespace, RDF, URIRef
 
 
 CONTRACTS_DIR = Path(__file__).resolve().parents[1]
@@ -39,7 +39,9 @@ class DocumentationConsistencyTest(unittest.TestCase):
             "@prefix odrl: <http://www.w3.org/ns/odrl/2/> .\n"
             "@prefix dprod: <https://ekgf.org/dprod/spec/develop/> .\n" + example
         ), format="turtle")
-        self.assertEqual(len(parsed), 2)
+        self.assertEqual(RDF.List, self.ontology.value(term, RDFS.range))
+        (operand,) = parsed.objects(None, term)
+        self.assertEqual(1, len(list(parsed.items(operand))))
         self.assertIn("_:lc a odrl:LogicalConstraint", example)
         self.assertIn("\n", example)
         comment = str(self.ontology.value(term, RDFS.comment))

@@ -46,7 +46,7 @@ A `dprod:DataContract` is a subclass of `odrl:Agreement`. It adds:
 
 ### Provider Duties
 
-Provider duties use DPROD actions:
+Provider duties use custom actions minted in the `ex:` namespace, each declared as an `odrl:Action` with `odrl:includedIn` its ODRL parent (`ex:deliver` in `odrl:distribute`, `ex:notify` in `odrl:inform`, `ex:conformTo` in `odrl:use`):
 
 | Action | Description | Example |
 |--------|-------------|---------|
@@ -58,7 +58,7 @@ Provider duties use DPROD actions:
 
 | Action | Description | Example |
 |--------|-------------|---------|
-| `ex:report` | Submit usage reports | Monthly usage reporting |
+| `ex:reportUsage` | Submit usage reports (`odrl:includedIn odrl:inform`) | Monthly usage reporting |
 
 ### Permissions
 
@@ -89,7 +89,7 @@ Every contract starts with a type, profile declaration, and provider identity.
 @prefix rdfs:     <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix xsd:      <http://www.w3.org/2001/XMLSchema#> .
 
-ex:daily-0600-london a dprod:Schedule ;
+ex:dailyAt0600 a dprod:Schedule ;
     rdfs:label "Daily at 06:00 Europe/London" ;
     dct:conformsTo dprod:Rfc5545ScheduleFormat ;
     dprod:scheduleExpression "DTSTART;TZID=Europe/London:20260101T060000\nRRULE:FREQ=DAILY" .
@@ -98,7 +98,7 @@ ex:contract a dprod:DataOffer ;
     odrl:profile <https://ekgf.org/dprod/spec/develop/contracts/profile/> ;
     odrl:assigner ex:dataTeam ;
     odrl:target ex:marketPrices ;
-    dprod:offerLifecycleStatus dprod:Active .
+    dprod:offerLifecycleStatus dprod:Published .
 ```
 
 ### Step 2: Add Provider Duties (SLAs)
@@ -113,7 +113,7 @@ Rules inherit `odrl:target` from the policy unless they target a different asset
         a odrl:Duty ;
         dprod:subjectOfDuty ex:dataTeam ;
         odrl:action ex:deliver ;
-        dprod:schedule ex:daily-0600-london ;
+        dprod:schedule ex:dailyAt0600 ;
         dprod:deadline "PT30M"^^xsd:duration
     ] ;
 
@@ -156,7 +156,7 @@ Consumer duties activate upon subscription. Prohibitions apply to all subscriber
     # Consumer must report usage monthly (different target -- not inherited)
     odrl:obligation [
         a odrl:Duty ;
-        odrl:action ex:report ;
+        odrl:action ex:reportUsage ;
         odrl:target ex:usageStats ;
         dprod:deadline "P30D"^^xsd:duration
     ] ;
@@ -197,7 +197,7 @@ odrl:obligation [
     a odrl:Duty ;
     dprod:subjectOfDuty ex:dataTeam ;
     odrl:action ex:deliver ;
-    dprod:schedule ex:daily-0600-london ;
+    dprod:schedule ex:dailyAt0600 ;
     dprod:deadline "PT30M"^^xsd:duration
 ] .
 ```
@@ -218,16 +218,23 @@ odrl:obligation [
 
 ### Notification Pattern (Change Notification)
 
-Provider must notify consumers of changes. Use `dprod:objectOfDuty` to identify who is notified. Record the agreed notice period with your own property, such as `ex:noticePeriod`.[^notice]
+Provider must notify consumers of changes. Use `dprod:objectOfDuty` to identify who is notified. Express the agreed notice period as a refinement of the notify action: `ex:noticeGiven` `odrl:gteq` the period.[^notice]
 
 ```turtle
 odrl:obligation [
     a odrl:Duty ;
     dprod:subjectOfDuty ex:dataTeam ;
     dprod:objectOfDuty ex:consumer ;
-    odrl:action ex:notify ;
-    odrl:target ex:schemaChanges ;
-    ex:noticePeriod "P14D"^^xsd:duration
+    odrl:action [
+        rdf:value ex:notify ;
+        odrl:refinement [
+            a odrl:Constraint ;
+            odrl:leftOperand ex:noticeGiven ;
+            odrl:operator odrl:gteq ;
+            odrl:rightOperand "P14D"^^xsd:duration
+        ]
+    ] ;
+    odrl:target ex:schemaChanges
 ] .
 ```
 
@@ -265,7 +272,7 @@ referring resource defines what the occurrences mean. On a duty, the Schedule
 and `dprod:deadline` define instance generation and the fulfillment window.
 
 ```turtle
-ex:daily-0600-london a dprod:Schedule ;
+ex:dailyAt0600 a dprod:Schedule ;
     rdfs:label "Daily at 06:00 Europe/London" ;
     dct:conformsTo dprod:Rfc5545ScheduleFormat ;
     dprod:scheduleExpression "DTSTART;TZID=Europe/London:20260101T060000\nRRULE:FREQ=DAILY" .
@@ -274,7 +281,7 @@ odrl:obligation [
     a odrl:Duty ;
     dprod:subjectOfDuty ex:dataTeam ;
     odrl:action ex:deliver ;
-    dprod:schedule ex:daily-0600-london ;
+    dprod:schedule ex:dailyAt0600 ;
     dprod:deadline "PT30M"^^xsd:duration
 ] .
 ```
@@ -340,7 +347,7 @@ ex:contract a dprod:DataOffer ;
 Daily delivery, schema conformance, display + non-display, monthly reporting. Target inherited from policy unless overridden.
 
 ```turtle
-ex:daily-0700-london a dprod:Schedule ;
+ex:dailyAt0700 a dprod:Schedule ;
     rdfs:label "Daily at 07:00 Europe/London" ;
     dct:conformsTo dprod:Rfc5545ScheduleFormat ;
     dprod:scheduleExpression "DTSTART;TZID=Europe/London:20260101T070000\nRRULE:FREQ=DAILY" .
@@ -353,7 +360,7 @@ ex:contract a dprod:DataOffer ;
         a odrl:Duty ;
         dprod:subjectOfDuty ex:dataTeam ;
         odrl:action ex:deliver ;
-        dprod:schedule ex:daily-0700-london ;
+        dprod:schedule ex:dailyAt0700 ;
         dprod:deadline "PT30M"^^xsd:duration
     ] ;
     odrl:obligation [
@@ -372,7 +379,7 @@ ex:contract a dprod:DataOffer ;
     ] ;
     odrl:obligation [
         a odrl:Duty ;
-        odrl:action ex:report ;
+        odrl:action ex:reportUsage ;
         odrl:target ex:usageStats ;
         dprod:deadline "P30D"^^xsd:duration
     ] ;
@@ -387,7 +394,7 @@ ex:contract a dprod:DataOffer ;
 High-frequency delivery with quality SLA and change notification. Target inherited from policy unless overridden.
 
 ```turtle
-ex:every-minute-london a dprod:Schedule ;
+ex:everyMinute a dprod:Schedule ;
     rdfs:label "Every minute Europe/London" ;
     dct:conformsTo dprod:PosixCrontabScheduleFormat ;
     dprod:scheduleTimeZone "Europe/London" ;
@@ -401,7 +408,7 @@ ex:contract a dprod:DataOffer ;
         a odrl:Duty ;
         dprod:subjectOfDuty ex:dataTeam ;
         odrl:action ex:deliver ;
-        dprod:schedule ex:every-minute-london ;
+        dprod:schedule ex:everyMinute ;
         dprod:deadline "PT30S"^^xsd:duration
     ] ;
     odrl:obligation [
@@ -421,9 +428,16 @@ ex:contract a dprod:DataOffer ;
     odrl:obligation [
         a odrl:Duty ;
         dprod:subjectOfDuty ex:dataTeam ;
-        odrl:action ex:notify ;
-        odrl:target ex:schemaChanges ;
-        ex:noticePeriod "P14D"^^xsd:duration
+        odrl:action [
+            rdf:value ex:notify ;
+            odrl:refinement [
+                a odrl:Constraint ;
+                odrl:leftOperand ex:noticeGiven ;
+                odrl:operator odrl:gteq ;
+                odrl:rightOperand "P14D"^^xsd:duration
+            ]
+        ] ;
+        odrl:target ex:schemaChanges
     ] ;
     odrl:permission [
         a odrl:Permission ;
@@ -527,17 +541,17 @@ ex:tradingDivision a odrl:PartyCollection .
 Use `prov:wasRevisionOf` to link contract versions:
 
 ```turtle
-ex:contract-v2 a dprod:DataOffer ;
-    prov:wasRevisionOf ex:contract-v1 .
+ex:contractV2 a dprod:DataOffer ;
+    prov:wasRevisionOf ex:contractV1 .
 
-ex:contract-v3 a dprod:DataOffer ;
-    prov:wasRevisionOf ex:contract-v2 .
+ex:contractV3 a dprod:DataOffer ;
+    prov:wasRevisionOf ex:contractV2 .
 ```
 
 DataContracts reference the specific offer version they accept:
 
 ```turtle
-ex:subscription dprod:acceptsOffer ex:contract-v2 .
+ex:subscription dprod:acceptsOffer ex:contractV2 .
 ```
 
 ### Expiration
@@ -554,7 +568,7 @@ ex:subscription a dprod:DataContract ;
 
 ## Lifecycle
 
-Duties and contracts share four states:
+An evaluator computes the state of each duty (`dprod:dutyState`) from observable facts:
 
 ```
          condition true
@@ -565,26 +579,31 @@ Pending ──────────────> Active
                    Fulfilled  Violated
 ```
 
-- **Pending**: condition not yet met / not yet in force
-- **Active**: condition met, action required / in force
-- **Fulfilled**: action performed / obligations complete
-- **Violated**: deadline passed / breached
+- **Pending**: condition not yet met
+- **Active**: condition met, action required
+- **Fulfilled**: action performed
+- **Violated**: deadline passed without the action
+
+These four concepts form `dprod:DutyStateScheme`. Only duty state is computed and has transitions; it is evaluator output for a duty instance and is never written into a contract.
+
+Offers and contracts have no computed state. Their status is authored with `dprod:offerLifecycleStatus` or `dprod:contractLifecycleStatus`, using any `skos:Concept`. DPROD's optional `dprod:DataContractLifecycleStatus` scheme offers `dprod:Draft`, `dprod:Published`, `dprod:Withdrawn` and `dprod:Superseded` for offers, and `dprod:Draft`, `dprod:InForce`, `dprod:Superseded` and `dprod:Expired` for contracts. The profile defines no transitions between them.
 
 ---
 
 ## Versioning
 
-Contracts can be versioned using `prov:wasRevisionOf`:
+Contracts can be versioned using `prov:wasRevisionOf`. The fragment below shows only the version link; a complete offer also needs its profile, assigner and rules:
 
 ```turtle
-ex:contract-v2 a dprod:DataOffer ;
-    prov:wasRevisionOf ex:contract-v1 .
+ex:contractV2 a dprod:DataOffer ;
+    # … odrl:profile, odrl:assigner and rules as in any DataOffer
+    prov:wasRevisionOf ex:contractV1 .
 ```
 
 DataContracts reference the offer they accept via `dprod:acceptsOffer`. The link records lineage only: like any `odrl:Agreement`, a contract inherits no rules from the offer, so it restates the rules it binds the parties to.
 
 ```turtle
-ex:subscription dprod:acceptsOffer ex:contract-v2 .
+ex:subscription dprod:acceptsOffer ex:contractV2 .
 ```
 
 ---
@@ -618,4 +637,4 @@ For comprehensive test data covering all patterns, see [examples/baseline.ttl](.
 shacl validate --shapes dprod-contracts-shapes.ttl --data my-contract.ttl
 ```
 
-[^notice]: DPROD does not yet evaluate a notice period. A `dprod:deadline` runs forward from when a duty becomes active, not back from a later action, so an evaluator cannot tell a timely notice from a late one. The property records what the parties agreed, and checking it is left to the change process.
+[^notice]: A `dprod:deadline` runs forward from when a duty becomes active, not back from a later action, so it cannot express advance notice. The notice requirement is therefore a refinement of the notify action: `ex:noticeGiven` is an `odrl:LeftOperand` minted in the `ex:` namespace, bound with `dprod:operandSource dprod:stateSource` and `dprod:operandProperty ex:noticeGiven`, so the evaluator reads how far ahead the notification was given from the state snapshot and compares it with `odrl:gteq P14D`.

@@ -77,8 +77,14 @@ class StandardsTests(unittest.TestCase):
         self.assertFalse(any('...' in label for label in labels))
 
     def test_release_does_not_claim_approval_or_invent_identity(self):
-        self.assertEqual(set(self.graph.objects(DOC.project, GA.target)),
-                         {DOC.specification, DOC.website, DOC.pdf, DOC['omg-pdf'], DOC['overview-pdf']})
+        documents = {DOC.specification, DOC.website, DOC.pdf, DOC['omg-pdf'], DOC['overview-pdf']}
+        rdf_targets = {DOC['rdf-' + name] for name in (
+            'ontology-source', 'shapes-source', 'profile-source', 'contracts-source',
+            'contracts-shapes-source', 'contracts-profile-source', 'ontology', 'shapes', 'all',
+        )}
+        self.assertEqual(set(self.graph.objects(DOC.project, GA.target)), documents | rdf_targets)
+        for target in rdf_targets:
+            self.assertEqual({GA.RdfRenderer}, set(self.graph.objects(target, GA.renderer)))
         self.assertEqual(str(self.graph.value(DOC.release, GA.publicationStatus)), 'Documentation Preview')
         self.assertEqual(str(self.graph.value(DOC['release-profile'], GA.allowedPublicationStatus)), 'Formal Specification')
         for predicate in (GA.documentNumber, GA.publicationDate, GA.thisVersion):

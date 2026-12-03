@@ -6,30 +6,51 @@
   "id": "ex:tradingMarketData2026",
   "type": "DataContract",
   "profile": "https://ekgf.org/dprod/spec/develop/contracts/profile/",
-  "assigner": "ex:tradingDataTeam",
+  "assigner": "ex:dataPlatformTeam",
   "assignee": "ex:analyticsTeam",
   "target": "ex:marketPrices",
-  "contractLifecycleStatus": "Active",
+  "contractLifecycleStatus": "InForce",
   "effectiveDate": "2026-01-15T00:00:00Z",
   "expirationDate": "2026-12-31T23:59:59Z",
   "obligation": [
     {
+      "id": "ex:marketDataDelivery",
       "type": "Duty",
-      "subjectOfDuty": "ex:tradingDataTeam",
-      "action": "ex:deliver",
+      "subjectOfDuty": "ex:dataPlatformTeam",
+      "objectOfDuty": "ex:analyticsTeam",
+      "action": {
+        "id": "ex:deliver",
+        "type": "Action",
+        "label": "deliver",
+        "includedIn": "odrl:distribute"
+      },
       "schedule": "ex:every15Minutes",
       "deadline": { "@value": "PT5M", "type": "xsd:duration" }
     },
     {
+      "id": "ex:marketDataSchemaConformance",
       "type": "Duty",
-      "subjectOfDuty": "ex:tradingDataTeam",
-      "action": "ex:conformTo",
+      "subjectOfDuty": "ex:dataPlatformTeam",
+      "objectOfDuty": "ex:analyticsTeam",
+      "action": {
+        "id": "ex:conformTo",
+        "type": "Action",
+        "label": "conform to",
+        "includedIn": "odrl:use"
+      },
       "target": "ex:marketDataSchema"
     },
     {
+      "id": "ex:marketDataUsageReport",
       "type": "Duty",
       "subjectOfDuty": "ex:analyticsTeam",
-      "action": "ex:reportUsage",
+      "objectOfDuty": "ex:dataPlatformTeam",
+      "action": {
+        "id": "ex:reportUsage",
+        "type": "Action",
+        "label": "report usage",
+        "includedIn": "odrl:inform"
+      },
       "schedule": "ex:monthlyOnThe1st",
       "deadline": { "@value": "P5D", "type": "xsd:duration" }
     }
@@ -55,13 +76,13 @@
     "id": "ex:marketDataFeed",
     "type": "DataOffer",
     "profile": "https://ekgf.org/dprod/spec/develop/contracts/profile/",
-    "assigner": "ex:tradingDataTeam",
+    "assigner": "ex:dataPlatformTeam",
     "target": "ex:marketPrices",
-    "offerLifecycleStatus": "Active",
+    "offerLifecycleStatus": "Published",
     "obligation": [
       {
         "type": "Duty",
-        "subjectOfDuty": "ex:tradingDataTeam",
+        "subjectOfDuty": "ex:dataPlatformTeam",
         "action": "ex:deliver",
         "schedule": {
           "id": "ex:every15Minutes",
@@ -73,7 +94,7 @@
       },
       {
         "type": "Duty",
-        "subjectOfDuty": "ex:tradingDataTeam",
+        "subjectOfDuty": "ex:dataPlatformTeam",
         "action": "ex:conformTo",
         "target": "ex:marketDataSchema"
       },
@@ -93,8 +114,6 @@
       { "type": "Permission", "action": "display" },
       { "type": "Permission", "action": "derive" }
     ],
-    "prohibition": [
-      { "type": "Prohibition", "action": "distribute" }
-    ]
+    "prohibition": { "type": "Prohibition", "action": "distribute" }
   }
 }

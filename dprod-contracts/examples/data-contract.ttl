@@ -1,8 +1,10 @@
 # =============================================================================
-# Example: Data Contract and Subscription
+# Example: Data Offer and Data Contract
 # =============================================================================
 # Demonstrates bilateral agreement with subject/object duty party roles,
-# target inheritance, and ODRL terms for all standard constructs.
+# target inheritance, and ODRL terms for all standard constructs. The
+# contract states the duty rules; the evaluated duty instances, with their
+# computed state, are kept outside it.
 # =============================================================================
 
 @prefix odrl:     <http://www.w3.org/ns/odrl/2/> .
@@ -18,10 +20,15 @@
 
 ############################# Reusable Schedules #############################
 
-ex:daily-0600-london a dprod:Schedule ;
+ex:dailyAt0600 a dprod:Schedule ;
     rdfs:label "Daily at 06:00 Europe/London" ;
     dct:conformsTo dprod:Rfc5545ScheduleFormat ;
     dprod:scheduleExpression "DTSTART;TZID=Europe/London:20260101T060000\nRRULE:FREQ=DAILY" .
+
+ex:monthlyOnThe1st a dprod:Schedule ;
+    rdfs:label "Monthly on day 1 in Europe/London" ;
+    dct:conformsTo dprod:Rfc5545ScheduleFormat ;
+    dprod:scheduleExpression "DTSTART;TZID=Europe/London:20260101T000000\nRRULE:FREQ=MONTHLY;BYMONTHDAY=1" .
 
 
 ############################# Inline Domain Vocabulary #########################
@@ -29,24 +36,19 @@ ex:daily-0600-london a dprod:Schedule ;
 
 ex:scheme
   a skos:ConceptScheme ;
-  rdfs:label "DPROD vocabulary" ;
-  dct:description "Concept scheme for the DPROD vocabulary."@en ;
+  rdfs:label "Example concept scheme" ;
+  dct:description "Concept scheme for the example values used in this file."@en ;
 .
 
 # --- Actions ---
+# ODRL requires every action outside the ODRL vocabulary to be declared as an
+# odrl:Action included in an ODRL action.
 ex:deliver
   a odrl:Action, skos:Concept ;
   rdfs:isDefinedBy ex: ;
   rdfs:label "deliver" ;
   dct:description "Deliver data to consumer."@en ;
   odrl:includedIn odrl:distribute ;
-.
-
-ex:noticePeriod
-  a rdf:Property ;
-  rdfs:isDefinedBy ex: ;
-  rdfs:label "notice period" ;
-  dct:description "Agreed notice period before the change a notification announces. Recorded for the parties; DPROD does not evaluate it."@en ;
 .
 
 ex:notify
@@ -65,10 +67,10 @@ ex:nonDisplay
   odrl:includedIn odrl:use ;
 .
 
-ex:report
+ex:reportUsage
   a odrl:Action, skos:Concept ;
   rdfs:isDefinedBy ex: ;
-  rdfs:label "report" ;
+  rdfs:label "report usage" ;
   dct:description "Submit usage reports."@en ;
   odrl:includedIn odrl:inform ;
 .
@@ -83,6 +85,15 @@ ex:recipientType
   dprod:operandProperty ex:recipientType ;
 .
 
+ex:noticeGiven
+  a odrl:LeftOperand, skos:Concept ;
+  rdfs:isDefinedBy ex: ;
+  rdfs:label "notice given" ;
+  dct:description "How far ahead of the change it announces a notification was given, as recorded in the state snapshot."@en ;
+  dprod:operandSource dprod:stateSource ;
+  dprod:operandProperty ex:noticeGiven ;
+.
+
 # --- Concept values ---
 ex:internal
   a skos:Concept ;
@@ -93,78 +104,82 @@ ex:internal
 
 ############################# Parties #########################
 
-<https://example.org/agents/data-platform-team> a odrl:Party ;
+ex:dataPlatformTeam a odrl:Party ;
     rdfs:label "Data Platform Team" .
 
-<https://example.org/agents/quant-research> a odrl:Party ;
+ex:quantResearchTeam a odrl:Party ;
     rdfs:label "Quantitative Research" ;
-    odrl:partOf <https://example.org/agents/trading-division> .
+    odrl:partOf ex:tradingDivision .
 
-<https://example.org/agents/trading-division> a odrl:PartyCollection ;
+ex:tradingDivision a odrl:PartyCollection ;
     rdfs:label "Trading Division" .
 
 
 ############################# Assets #########################
 
-<https://example.org/assets/market-prices> a odrl:Asset ;
+ex:marketPrices a odrl:Asset ;
     rdfs:label "Market Price Data" ;
-    odrl:partOf <https://example.org/assets/market-data-lake> .
+    odrl:partOf ex:marketDataLake .
 
-<https://example.org/assets/market-data-lake> a odrl:AssetCollection ;
+ex:marketDataLake a odrl:AssetCollection ;
     rdfs:label "Market Data Lake" .
 
-<https://example.org/assets/data-ready-notification> a odrl:Asset ;
-    rdfs:label "Data Ready Notification" .
-
-<https://example.org/assets/schema-changes> a odrl:Asset ;
+ex:schemaChanges a odrl:Asset ;
     rdfs:label "Schema Changes" .
 
-<https://example.org/assets/usage-stats> a odrl:Asset ;
+ex:usageStats a odrl:Asset ;
     rdfs:label "Usage Statistics" .
 
 
-############################# Data Contract (Offer) #########################
-# Template offer from the data provider.
+############################# Data Offer #########################
+# Offer from the data provider.
 # Consumers accept this to create a DataContract (Agreement).
 # Target inheritance: odrl:target at policy level is inherited by rules
 # unless overridden.
 
-<https://example.org/offers/market-prices-v2> a dprod:DataOffer ;
-    rdfs:label "Market Price Data Contract v2" ;
+ex:marketPricesV2 a dprod:DataOffer ;
+    rdfs:label "Market Price Data Offer v2" ;
     odrl:profile <https://ekgf.org/dprod/spec/develop/contracts/profile/> ;
-    odrl:assigner <https://example.org/agents/data-platform-team> ;
-    odrl:target <https://example.org/assets/market-prices> ;
-    dprod:offerLifecycleStatus dprod:Active ;
+    odrl:assigner ex:dataPlatformTeam ;
+    odrl:target ex:marketPrices ;
+    dprod:offerLifecycleStatus dprod:Published ;
     dprod:effectiveDate "2026-01-01T00:00:00Z"^^xsd:dateTime ;
-    prov:wasRevisionOf <https://example.org/offers/market-prices-v1> ;
+    prov:wasRevisionOf ex:marketPricesV1 ;
 
     # ----- PROVIDER COMMITMENTS (Subject Duties) -----
 
     # SLA: Daily delivery by 6:30 AM (the reusable Schedule handles timing)
-    # Target inherited from policy (market-prices)
+    # Target inherited from policy (market prices)
     odrl:obligation [
         a odrl:Duty ;
         rdfs:label "Daily data delivery" ;
-        dprod:subjectOfDuty <https://example.org/agents/data-platform-team> ;
+        dprod:subjectOfDuty ex:dataPlatformTeam ;
         odrl:action ex:deliver ;
-        dprod:schedule ex:daily-0600-london ;
+        dprod:schedule ex:dailyAt0600 ;
         dprod:deadline "PT30M"^^xsd:duration
     ] ;
 
-    # Schema change notification with 14 days' notice. The notice period is
-    # an agreed term; DPROD does not evaluate it yet.
-    # Target differs from policy — schema-changes, not market-prices
+    # Schema change notification at least 14 days before the change. The
+    # notice period refines the notify action: it is what the duty requires.
+    # Target differs from policy: schema changes, not market prices
     odrl:obligation [
         a odrl:Duty ;
-        rdfs:label "Schema change notification" ;
-        dprod:subjectOfDuty <https://example.org/agents/data-platform-team> ;
-        odrl:action ex:notify ;
-        odrl:target <https://example.org/assets/schema-changes> ;
-        ex:noticePeriod "P14D"^^xsd:duration
+        rdfs:label "Schema change notification, at least 14 days before the change" ;
+        dprod:subjectOfDuty ex:dataPlatformTeam ;
+        odrl:action [
+            rdf:value ex:notify ;
+            odrl:refinement [
+                a odrl:Constraint ;
+                odrl:leftOperand ex:noticeGiven ;
+                odrl:operator odrl:gteq ;
+                odrl:rightOperand "P14D"^^xsd:duration
+            ]
+        ] ;
+        odrl:target ex:schemaChanges
     ] ;
 
     # ----- CONSUMER RIGHTS (Permissions — assignee omitted in Offer) -----
-    # Target inherited from policy (market-prices)
+    # Target inherited from policy (market prices)
 
     odrl:permission [
         a odrl:Permission ;
@@ -193,17 +208,18 @@ ex:internal
     # ----- CONSUMER OBLIGATIONS (Duties — subject omitted in Offer) -----
 
     # Monthly usage reporting
-    # Target differs from policy — usage-stats, not market-prices
+    # Target differs from policy: usage statistics, not market prices
     odrl:obligation [
         a odrl:Duty ;
         rdfs:label "Usage reporting" ;
-        odrl:action ex:report ;
-        odrl:target <https://example.org/assets/usage-stats> ;
-        dprod:deadline "P30D"^^xsd:duration
+        odrl:action ex:reportUsage ;
+        odrl:target ex:usageStats ;
+        dprod:schedule ex:monthlyOnThe1st ;
+        dprod:deadline "P5D"^^xsd:duration
     ] ;
 
     # ----- RESTRICTIONS (Prohibitions) -----
-    # Target inherited from policy (market-prices)
+    # Target inherited from policy (market prices)
 
     odrl:prohibition [
         a odrl:Prohibition ;
@@ -215,82 +231,123 @@ ex:internal
 ############################# DataContract (Agreement) #########################
 # Quant Research has accepted the data offer.
 # Bilateral agreement with duties on BOTH parties.
-# Target inherited from policy (market-prices) unless overridden.
+# Target inherited from policy (market prices) unless overridden.
+# The contract states each duty rule. It does not list duty instances.
 
-<https://example.org/agreements/quant-market-data-2026> a dprod:DataContract ;
+ex:quantMarketData2026 a dprod:DataContract ;
     rdfs:label "Quant Research Market Data 2026" ;
     odrl:profile <https://ekgf.org/dprod/spec/develop/contracts/profile/> ;
-    dprod:acceptsOffer <https://example.org/offers/market-prices-v2> ;
-    odrl:assigner <https://example.org/agents/data-platform-team> ;
-    odrl:assignee <https://example.org/agents/quant-research> ;
-    odrl:target <https://example.org/assets/market-prices> ;
+    dprod:acceptsOffer ex:marketPricesV2 ;
+    odrl:assigner ex:dataPlatformTeam ;
+    odrl:assignee ex:quantResearchTeam ;
+    odrl:target ex:marketPrices ;
+    dprod:contractLifecycleStatus dprod:InForce ;
     dprod:effectiveDate "2026-01-15T00:00:00Z"^^xsd:dateTime ;
     dprod:expirationDate "2026-12-31T23:59:59Z"^^xsd:dateTime ;
 
-    # ===== SUBJECT DUTIES (Data Team's Obligations) =====
+    # ===== SUBJECT DUTIES (Data Platform Team's Obligations) =====
 
-    odrl:obligation <https://example.org/duties/delivery-2026-001> ;
-    odrl:obligation <https://example.org/duties/notify-2026-001> ;
+    odrl:obligation ex:quantDailyDelivery , ex:quantSchemaChangeNotification ;
 
     # ===== ASSIGNEE PERMISSIONS (Quant's Rights) =====
 
     odrl:permission [
         a odrl:Permission ;
-        odrl:assignee <https://example.org/agents/quant-research> ;
+        odrl:assignee ex:quantResearchTeam ;
         odrl:action odrl:display
     ] ;
 
     odrl:permission [
         a odrl:Permission ;
-        odrl:assignee <https://example.org/agents/quant-research> ;
-        odrl:action ex:nonDisplay
+        odrl:assignee ex:quantResearchTeam ;
+        odrl:action ex:nonDisplay ;
+        odrl:constraint [
+            a odrl:Constraint ;
+            odrl:leftOperand ex:recipientType ;
+            odrl:operator odrl:eq ;
+            odrl:rightOperand ex:internal
+        ]
     ] ;
 
     odrl:permission [
         a odrl:Permission ;
-        odrl:assignee <https://example.org/agents/quant-research> ;
+        odrl:assignee ex:quantResearchTeam ;
         odrl:action odrl:derive
     ] ;
 
     # ===== SUBJECT DUTIES (Quant's Obligations) =====
 
-    odrl:obligation <https://example.org/duties/report-2026-001> ;
+    odrl:obligation ex:quantUsageReport ;
 
     # ===== PROHIBITIONS =====
 
     odrl:prohibition [
         a odrl:Prohibition ;
-        odrl:assignee <https://example.org/agents/quant-research> ;
+        odrl:assignee ex:quantResearchTeam ;
         odrl:action odrl:distribute
     ] .
 
-
-############################# Duty Instances (with lifecycle state) #########################
-
-<https://example.org/duties/delivery-2026-001> a odrl:Duty ;
-    rdfs:label "Daily delivery duty (2026-01-15)" ;
-    dprod:subjectOfDuty <https://example.org/agents/data-platform-team> ;
-    dprod:objectOfDuty <https://example.org/agents/quant-research> ;
+ex:quantDailyDelivery a odrl:Duty ;
+    rdfs:label "Daily data delivery" ;
+    dprod:subjectOfDuty ex:dataPlatformTeam ;
+    dprod:objectOfDuty ex:quantResearchTeam ;
     odrl:action ex:deliver ;
-    odrl:target <https://example.org/assets/market-prices> ;
-    dprod:schedule ex:daily-0600-london ;
-    dprod:deadline "PT30M"^^xsd:duration ;
+    dprod:schedule ex:dailyAt0600 ;
+    dprod:deadline "PT30M"^^xsd:duration .
+
+ex:quantSchemaChangeNotification a odrl:Duty ;
+    rdfs:label "Schema change notification, at least 14 days before the change" ;
+    dprod:subjectOfDuty ex:dataPlatformTeam ;
+    dprod:objectOfDuty ex:quantResearchTeam ;
+    odrl:action [
+        rdf:value ex:notify ;
+        odrl:refinement [
+            a odrl:Constraint ;
+            odrl:leftOperand ex:noticeGiven ;
+            odrl:operator odrl:gteq ;
+            odrl:rightOperand "P14D"^^xsd:duration
+        ]
+    ] ;
+    odrl:target ex:schemaChanges .
+
+ex:quantUsageReport a odrl:Duty ;
+    rdfs:label "Usage reporting" ;
+    dprod:subjectOfDuty ex:quantResearchTeam ;
+    dprod:objectOfDuty ex:dataPlatformTeam ;
+    odrl:action ex:reportUsage ;
+    odrl:target ex:usageStats ;
+    dprod:schedule ex:monthlyOnThe1st ;
+    dprod:deadline "P5D"^^xsd:duration .
+
+
+############################# Duty Instances (evaluator-computed state) #########################
+# Not part of the contract: no contract lists them as an odrl:obligation.
+# Each instance is one occurrence of a contract duty rule, recorded with
+# prov:wasDerivedFrom, and carries the state an evaluator computed for it.
+
+ex:quantDailyDelivery20260115 a odrl:Duty ;
+    rdfs:label "Daily delivery (2026-01-15)" ;
+    prov:wasDerivedFrom ex:quantDailyDelivery ;
+    dprod:subjectOfDuty ex:dataPlatformTeam ;
+    dprod:objectOfDuty ex:quantResearchTeam ;
+    odrl:action ex:deliver ;
+    odrl:target ex:marketPrices ;
     dprod:dutyState dprod:Fulfilled .
 
-<https://example.org/duties/notify-2026-001> a odrl:Duty ;
-    rdfs:label "Schema notification duty" ;
-    dprod:subjectOfDuty <https://example.org/agents/data-platform-team> ;
-    dprod:objectOfDuty <https://example.org/agents/quant-research> ;
+ex:quantSchemaChangeNotification2026 a odrl:Duty ;
+    rdfs:label "Schema change notification (no change announced yet)" ;
+    prov:wasDerivedFrom ex:quantSchemaChangeNotification ;
+    dprod:subjectOfDuty ex:dataPlatformTeam ;
+    dprod:objectOfDuty ex:quantResearchTeam ;
     odrl:action ex:notify ;
-    odrl:target <https://example.org/assets/schema-changes> ;
-    dprod:deadline "P14D"^^xsd:duration ;
+    odrl:target ex:schemaChanges ;
     dprod:dutyState dprod:Pending .
 
-<https://example.org/duties/report-2026-001> a odrl:Duty ;
-    rdfs:label "January usage report" ;
-    dprod:subjectOfDuty <https://example.org/agents/quant-research> ;
-    dprod:objectOfDuty <https://example.org/agents/data-platform-team> ;
-    odrl:action ex:report ;
-    odrl:target <https://example.org/assets/usage-stats> ;
-    dprod:deadline "P30D"^^xsd:duration ;
+ex:quantUsageReport202602 a odrl:Duty ;
+    rdfs:label "Usage report (February)" ;
+    prov:wasDerivedFrom ex:quantUsageReport ;
+    dprod:subjectOfDuty ex:quantResearchTeam ;
+    dprod:objectOfDuty ex:dataPlatformTeam ;
+    odrl:action ex:reportUsage ;
+    odrl:target ex:usageStats ;
     dprod:dutyState dprod:Active .

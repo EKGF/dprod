@@ -35,7 +35,7 @@ sys.path.insert(0, str(REPOSITORY_ROOT / "spec-generator"))
 
 from pyld import jsonld  # noqa: E402
 from pyshacl import validate  # noqa: E402
-from rdflib import Graph, Literal, OWL, RDF  # noqa: E402
+from rdflib import Graph, Literal, Namespace, OWL, RDF, SKOS, URIRef  # noqa: E402
 
 from jsonld_context import ApplicationContext, SimpleContext  # noqa: E402
 
@@ -339,6 +339,40 @@ class ExampleValidationTest(unittest.TestCase):
                 )
                 self.assertTrue(conforms, f"{name} does not conform:\n{report}")
 
+    def test_market_data_examples_agree_when_combined(self) -> None:
+        """The published excerpts and full examples describe the same RDF resources."""
+        model = (REPOSITORY_ROOT / "publication/standards/contracts-model.md").read_text()
+        (excerpt,) = re.findall(r"```json example\n(.*?)```", model, re.DOTALL)
+        standalone = EXAMPLES_DIR / "contracts/data-offer-and-contract/example.jsonld"
+        combined = Graph().parse(CONTRACTS_DIR / "examples/baseline.ttl")
+        for source in (standalone, dict(self.documents)["respec/template.html#eg-contract"], excerpt):
+            combined += self.graph_for(source)
+        conforms, _, report = validate(
+            combined, shacl_graph=Graph().parse(CONTRACTS_DIR / "dprod-contracts-shapes.ttl"),
+            ont_graph=ontology_graph(), inference="rdfs", advanced=True,
+        )
+        self.assertTrue(conforms, report)
+
+    def test_customer_delivery_can_be_engaged_by_a_read_request(self) -> None:
+        """Eval §7.2 selects duties only from policies granting the request."""
+        ex = Namespace("https://example.org/")
+        odrl = Namespace("http://www.w3.org/ns/odrl/2/")
+        graphs = {
+            "Turtle": Graph().parse(CONTRACTS_DIR / "examples/baseline.ttl"),
+            "JSON-LD": self.graph_for(EXAMPLES_DIR / "contracts/lifecycle-and-versioning/example.jsonld"),
+        }
+        for name, graph in graphs.items():
+            for policy in (ex.customerApiV2, ex.analyticsCustomerData2026):
+                with self.subTest(source=name, policy=policy):
+                    self.assertIn((policy, odrl.target, ex.customerData), graph)
+                    self.assertTrue(any(
+                        (rule, odrl.action, odrl.read) in graph
+                        and not list(graph.objects(rule, odrl.constraint))
+                        and not list(graph.objects(rule, odrl.target))
+                        and (policy == ex.customerApiV2 or (rule, odrl.assignee, ex.analyticsTeam) in graph)
+                        for rule in graph.objects(policy, odrl.permission)
+                    ), "missing unconditional read permission on customer data")
+
     def test_ontology_object_properties_are_all_coerced(self) -> None:
         """Every ``owl:ObjectProperty`` must carry ``"@type": "@id"``.
 
@@ -430,7 +464,7 @@ class ExampleValidationTest(unittest.TestCase):
             "@context": SIMPLE_CONTEXT_IRI,
             "id": "https://example.org/p",
             "type": "DataOffer",
-            "offerLifecycleStatus": "Active",
+            "offerLifecycleStatus": "Published",
             "permission": {"type": "Permission", "action": "display"},
         }
         triples = {
@@ -439,7 +473,30 @@ class ExampleValidationTest(unittest.TestCase):
         odrl = "http://www.w3.org/ns/odrl/2/"
         dprod = self.context_document["@context"]["dprod"]
         self.assertIn((odrl + "action", odrl + "display"), triples)
-        self.assertIn((dprod + "offerLifecycleStatus", dprod + "Active"), triples)
+        self.assertIn((dprod + "offerLifecycleStatus", dprod + "Published"), triples)
+
+    def test_every_data_product_lifecycle_status_is_a_concept_of_the_dprod_scheme(self) -> None:
+        """Examples used to point dataProductLifecycleStatus at
+        ``.../data/lifecycle-status/Consume``, an IRI nothing defines."""
+        dprod = "https://ekgf.org/dprod/spec/develop/"
+        ontology = Graph().parse(REPOSITORY_ROOT / "ontology/dprod/dprod-ontology.ttl", format="ttl")
+        scheme = URIRef(dprod + "DataProductLifecycleStatus")
+        concepts = set(ontology.subjects(SKOS.inScheme, scheme))
+        self.assertEqual(
+            {URIRef(dprod + n) for n in ("Ideation", "Design", "Build", "Deploy", "Consume", "Retire")},
+            concepts,
+        )
+        for concept in concepts:
+            self.assertIn((concept, RDF.type, SKOS.Concept), ontology)
+            self.assertIn((concept, SKOS.topConceptOf, scheme), ontology)
+        status = URIRef(dprod + "dataProductLifecycleStatus")
+        seen = 0
+        for name, source in self.documents:
+            for value in self.graph_for(source).objects(None, status):
+                seen += 1
+                with self.subTest(example=name, value=str(value)):
+                    self.assertIn(value, concepts)
+        self.assertGreater(seen, 0, "no example states a data product lifecycle status")
 
     def test_a_misspelt_plain_term_is_reported(self) -> None:
         """Guards the dropped-term check itself against going vacuous."""
