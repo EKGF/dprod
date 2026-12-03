@@ -22,6 +22,8 @@ from rdflib.namespace import ODRL2  # noqa: E402
 import globals  # noqa: E402
 from contract_sections import (  # noqa: E402
     contract_extension_properties,
+    contract_vocabulary_groups,
+    core_concept_vocabulary_groups,
     split_node_shapes,
 )
 from main import add_to_context  # noqa: E402
@@ -88,6 +90,50 @@ class ContractSectionsTest(unittest.TestCase):
         ):
             with self.subTest(property=expected):
                 self.assertIn(expected, names)
+
+    def test_every_contracts_term_is_defined_somewhere_in_the_spec(self) -> None:
+        """Terms without a shape or an ODRL domain (dprod:schedule, the
+        operand sources, the schedule formats, the concept schemes and their
+        concepts) used to be missing from the rendered specification."""
+        vocabulary = Graph().parse(
+            REPOSITORY_ROOT / "dprod-contracts" / "dprod-contracts.ttl", format="ttl"
+        )
+        rendered = {}
+        for shape in self.contracts:
+            rendered[str(shape.axiom_iri)] = shape.html_id()
+            for prop in shape.properties.values():
+                rendered.setdefault(str(prop.axiom_iri), prop.anchor_id())
+        for prop in contract_extension_properties(self.graph):
+            rendered[prop.iri] = prop.html_id()
+        groups = contract_vocabulary_groups(self.graph, vocabulary, rendered, set(rendered.values()))
+        listed = {term.iri for group in groups for term in group.terms}
+        dprod = globals.ontology_namespace_iri
+        for local in (
+            "schedule", "OperandSource", "requestSource", "stateSource", "contextSource",
+            "currentAgent", "PosixCrontabScheduleFormat", "Rfc5545ScheduleFormat",
+            "DataContractLifecycleStatus", "DutyStateScheme", "Pending", "Published",
+        ):
+            with self.subTest(term=local):
+                self.assertIn(dprod + local, listed)
+        self.assertTrue(listed.isdisjoint(rendered))
+
+
+    def test_core_lifecycle_concepts_are_rendered(self) -> None:
+        core = Graph().parse(REPOSITORY_ROOT / "ontology" / "dprod" / "dprod-ontology.ttl", format="ttl")
+        taken = {"design", "build"}
+        groups = core_concept_vocabulary_groups(self.graph, core, {}, taken)
+        listed = {term.iri for group in groups for term in group.terms}
+        dprod = globals.ontology_namespace_iri
+        self.assertEqual(
+            {dprod + n for n in ("DataProductLifecycleStatus", "Ideation", "Design", "Build",
+                                 "Deploy", "Consume", "Retire")},
+            listed,
+        )
+        self.assertEqual({"core-vocabulary-schemes", "core-vocabulary-concepts"},
+                         {group.anchor for group in groups})
+        anchors = [term.anchor for group in groups for term in group.terms]
+        self.assertEqual(len(anchors), len(set(anchors)))
+        self.assertIn("term-design", anchors)
 
 
 if __name__ == "__main__":

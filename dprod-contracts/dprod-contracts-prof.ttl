@@ -15,7 +15,8 @@
 odrl:core
   a dct:Standard ;
   dct:title "ODRL Information Model 2.2"@en ;
-  dct:identifier <http://www.w3.org/TR/odrl-model/> ;
+  dct:identifier "http://www.w3.org/TR/odrl-model/"^^xsd:anyURI ;
+  dct:source <http://www.w3.org/TR/odrl-model/> ;
 .
 
 
@@ -36,7 +37,9 @@ odrl:core
   prof:hasToken "dprod"^^xsd:token ;
   # Default conflict strategy: if a permission and a prohibition both match,
   # the prohibition wins. A policy may declare its own odrl:conflict to
-  # override this default for that policy.
+  # override this default for that policy. This deviates from ODRL 2.2 §2.10,
+  # where the default is odrl:invalid; see the specification, "Relationship
+  # to ODRL 2.2".
   odrl:conflict odrl:prohibit ;
   prof:hasResource [
     a prof:ResourceDescriptor ;
@@ -50,5 +53,11 @@ odrl:core
     prof:hasRole role:validation ;
     dct:conformsTo <http://www.w3.org/ns/shacl#> ;
     prof:hasArtifact <https://ekgf.org/dprod/spec/develop/dprod-contracts-shapes.ttl>
+  ] , [
+    a prof:ResourceDescriptor ;
+    dct:title "DPROD Data Contracts Specification"@en ;
+    prof:hasRole role:specification ;
+    dct:format "text/html" ;
+    prof:hasArtifact <https://ekgf.org/dprod/spec/develop/specification/#data-contracts>
   ] ;
 .

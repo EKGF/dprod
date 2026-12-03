@@ -28,7 +28,7 @@ DPROD Contracts is designed for organizations that need:
 @prefix ex:       <https://example.org/> .
 @prefix xsd:      <http://www.w3.org/2001/XMLSchema#> .
 
-ex:daily-0600-london a dprod:Schedule ;
+ex:dailyAt0600 a dprod:Schedule ;
     dct:conformsTo dprod:Rfc5545ScheduleFormat ;
     dprod:scheduleExpression "DTSTART;TZID=Europe/London:20260101T060000\nRRULE:FREQ=DAILY" .
 
@@ -40,7 +40,7 @@ ex:contract a dprod:DataOffer ;
         a odrl:Duty ;
         dprod:subjectOfDuty ex:dataTeam ;
         odrl:action ex:deliver ;
-        dprod:schedule ex:daily-0600-london ;
+        dprod:schedule ex:dailyAt0600 ;
         dprod:deadline "PT30M"^^xsd:duration
     ] ;
     odrl:permission [
@@ -60,7 +60,7 @@ A `dprod:DataContract` accepts an offer and binds both parties to the rules it s
 @prefix ex:       <https://example.org/> .
 @prefix xsd:      <http://www.w3.org/2001/XMLSchema#> .
 
-ex:daily-0600-london a dprod:Schedule ;
+ex:dailyAt0600 a dprod:Schedule ;
     dct:conformsTo dprod:Rfc5545ScheduleFormat ;
     dprod:scheduleExpression "DTSTART;TZID=Europe/London:20260101T060000\nRRULE:FREQ=DAILY" .
 
@@ -76,13 +76,13 @@ ex:agreement a dprod:DataContract ;
         a odrl:Duty ;
         dprod:subjectOfDuty ex:dataTeam ;
         odrl:action ex:deliver ;
-        dprod:schedule ex:daily-0600-london ;
+        dprod:schedule ex:dailyAt0600 ;
         dprod:deadline "PT30M"^^xsd:duration
     ] ;
     odrl:obligation [
         a odrl:Duty ;
         dprod:subjectOfDuty ex:quantResearch ;
-        odrl:action ex:report ;
+        odrl:action ex:reportUsage ;
         odrl:target ex:usageStats ;
         dprod:deadline "P30D"^^xsd:duration
     ] ;
@@ -110,7 +110,7 @@ ex:policy a odrl:Set ;
         odrl:action odrl:read ;
         odrl:constraint [
             a odrl:Constraint ;
-            odrl:leftOperand odrl:purpose ;
+            odrl:leftOperand ex:requestPurpose ;
             odrl:operator odrl:eq ;
             odrl:rightOperand ex:analytics
         ]
@@ -140,7 +140,7 @@ Conditions on rules. An `odrl:Constraint` compares a left operand to a right ope
 ```turtle
 odrl:constraint [
     a odrl:Constraint ;
-    odrl:leftOperand odrl:purpose ;
+    odrl:leftOperand ex:requestPurpose ;
     odrl:operator odrl:eq ;
     odrl:rightOperand ex:analytics
 ] .
@@ -150,7 +150,7 @@ Constraints can be combined with `odrl:and`, `odrl:or`, or negated with `dprod:n
 
 ### State
 
-Duties and contracts share a four-state lifecycle:
+An evaluator computes the state of each duty from observable facts, with these transitions:
 
 ```
          condition true
@@ -160,6 +160,8 @@ Pending ──────────────> Active
                          v  v
                    Fulfilled  Violated
 ```
+
+The four states are the concepts of `dprod:DutyStateScheme` and are recorded with `dprod:dutyState`. Only duty state is computed and has transitions. The status of an offer or a contract (`dprod:offerLifecycleStatus`, `dprod:contractLifecycleStatus`) is authored by the publisher, from an open taxonomy such as DPROD's optional `dprod:DataContractLifecycleStatus` scheme (draft, published, in force, withdrawn, superseded, expired); the profile defines no transitions for it.
 
 ### DataOffer and DataContract
 
@@ -216,7 +218,7 @@ ODRL 2.2 is a flexible framework. DPROD Contracts makes it deterministic and gov
 |--------|----------|-----------------|
 | Duty lifecycle | Undefined | Pending -> Active -> Fulfilled/Violated |
 | Agreement evaluation | Assignee duties only | Both assigner and assignee duties (bilateral) |
-| Conflict resolution | Configurable | Default: Prohibition > Permission; per-policy override allowed |
+| Conflict resolution | Configurable; default `odrl:invalid` | Profile default: Prohibition > Permission (a deviation from ODRL §2.10, kept for backward compatibility); per-policy override allowed |
 | Evaluation order | Undefined | Order-independent; errors never fail open |
 | Operand resolution | Implicit | One-hop source + property bindings over normalized inputs |
 | Scheduling | Not supported | Reusable schedules with pluggable exact formats + `deadline` |

@@ -101,6 +101,37 @@ class LifecycleStatusOntologyTest(unittest.TestCase):
             self.contracts,
         )
 
+    def test_authored_status_and_duty_state_use_separate_schemes(self) -> None:
+        authored = (
+            DPROD.Draft,
+            DPROD.Published,
+            DPROD.InForce,
+            DPROD.Withdrawn,
+            DPROD.Superseded,
+            DPROD.Expired,
+        )
+        duty_states = (DPROD.Pending, DPROD.Active, DPROD.Fulfilled, DPROD.Violated)
+        self.assertIn(
+            (DPROD.DutyStateScheme, RDF.type, SKOS.ConceptScheme), self.contracts
+        )
+        for scheme, concepts in (
+            (DPROD.DataContractLifecycleStatus, authored),
+            (DPROD.DutyStateScheme, duty_states),
+        ):
+            self.assertEqual(
+                set(concepts), set(self.contracts.objects(scheme, SKOS.hasTopConcept))
+            )
+            for concept in concepts:
+                with self.subTest(concept=concept):
+                    self.assertIn((concept, RDF.type, SKOS.Concept), self.contracts)
+                    self.assertIn((concept, SKOS.inScheme, scheme), self.contracts)
+                    self.assertIn((concept, SKOS.topConceptOf, scheme), self.contracts)
+                    self.assertIsNotNone(self.contracts.value(concept, SKOS.prefLabel))
+                    self.assertIsNotNone(self.contracts.value(concept, SKOS.definition))
+                    self.assertEqual(
+                        [scheme], list(self.contracts.objects(concept, SKOS.inScheme))
+                    )
+
     def test_obsolete_mixed_capitalization_terms_are_removed(self) -> None:
         self.assert_term_absent(self.ontology, DPROD.offerLifeCycleStatus)
         self.assert_term_absent(self.ontology, DPROD.contractLifeCycleStatus)
@@ -132,12 +163,12 @@ class LifecycleStatusOntologyTest(unittest.TestCase):
             ),
             (
                 self.contract_shapes,
-                DPROD_CONTRACTS_SHAPES.OfferLifecycleStatusPropertyGroup,
+                DPROD_CONTRACTS_SHAPES.OfferLifecycleStatusPropertyShape,
                 DPROD.offerLifecycleStatus,
             ),
             (
                 self.contract_shapes,
-                DPROD_CONTRACTS_SHAPES.ContractLifecycleStatusPropertyGroup,
+                DPROD_CONTRACTS_SHAPES.ContractLifecycleStatusPropertyShape,
                 DPROD.contractLifecycleStatus,
             ),
         )
