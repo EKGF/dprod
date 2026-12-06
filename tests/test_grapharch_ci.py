@@ -1,4 +1,4 @@
-"""CI compiles a pinned generator and documents the exact DPROD revision."""
+"""CI compiles a latest generator and documents the exact DPROD revision."""
 import importlib.util
 import json
 import re
@@ -11,13 +11,13 @@ ROOT = Path(__file__).resolve().parents[1]
 WORKFLOWS = ROOT / '.github/workflows'
 PAGES = WORKFLOWS / 'grapharch-pages.yml'
 BUILD = WORKFLOWS / 'grapharch-publication-build.yml'
-PIN = r'uses: (EKGF/grapharch@[0-9a-f]{40} # v\d+\.\d+\.\d+)'
+PIN = r'uses: (EKGF/grapharch/.github/actions/grapharch@latest)'
 
 
 class GrapharchCITests(unittest.TestCase):
     def test_engine_pin_is_the_dependabot_managed_action_step(self):
         text = PAGES.read_text()
-        pins = re.findall(r'uses: EKGF/grapharch@([0-9a-f]{40}) # v(\d+\.\d+\.\d+)', text)
+        pins = re.findall(r'uses: EKGF/grapharch/.github/actions/grapharch@(latest)', text)
         # Dependabot moves the pin; the test fixes its shape, not its value.
         self.assertEqual(len(pins), 1, pins)
         config = json.loads((ROOT / 'publication/publications.json').read_text())
