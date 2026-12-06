@@ -44,10 +44,10 @@ jobs:
         run: |
           if revision="$(git rev-parse HEAD)"; then :; else exit 1; fi
           if printf 'revision=%s\n' "$revision" >> "$GITHUB_OUTPUT"; then :; else exit 1; fi
-      # The engine pin lives in this step so that Dependabot can bump it.
-      - name: Install the pinned GraphArch release
+      # Resolve the latest published generator through the moving shared action.
+      - name: Install the latest GraphArch release
         id: grapharch
-        uses: EKGF/grapharch@84e1a6341f6a1dfb0b9055a5860f3e7f451e82c7 # v0.2.51
+        uses: EKGF/grapharch/.github/actions/grapharch@latest
         with:
           mode: install
       - uses: actions/setup-python@v7

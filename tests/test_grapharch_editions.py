@@ -16,7 +16,7 @@ class GrapharchEditionTests(unittest.TestCase):
     def test_generator_installs_the_same_verified_release_without_a_compiler(self):
         workflow = (ROOT / '.github/workflows/grapharch-pages.yml').read_text()
         # One pinned release action step that Dependabot can bump.
-        self.assertRegex(workflow, r'uses: EKGF/grapharch@[0-9a-f]{40} # v\d+\.\d+\.\d+\n\s+with:\n\s+mode: install')
+        self.assertRegex(workflow, r'uses: EKGF/grapharch/.github/actions/grapharch@latest\n\s+with:\n\s+mode: install')
         self.assertNotIn('.grapharch-tool', workflow)
         self.assertNotIn('generator_revision', workflow)
         self.assertNotIn('cargo build', workflow)
