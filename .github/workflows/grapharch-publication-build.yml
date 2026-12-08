@@ -28,7 +28,7 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.sha }}
           persist-credentials: false
-      # Keep the shared action identical to grapharch-pages.yml; the caller test verifies it.
+      # Keep the shared action identical to grapharch.yml; the caller test verifies it.
       - name: Install the latest GraphArch release
         id: grapharch
         uses: EKGF/grapharch/.github/actions/grapharch@latest

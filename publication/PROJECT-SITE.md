@@ -69,7 +69,7 @@ status vocabulary.
 
 ## Workflow and provenance
 
-`.github/workflows/grapharch-pages.yml` is GraphArch's only deployment. It runs
+`.github/workflows/grapharch.yml` is GraphArch's only deployment. It runs
 the orchestrator from trusted `develop`, including when another ref triggered
 it. It runs on develop pushes, PR lifecycle events, completion of existing
 source-validation workflows, manual requests and an hourly refresh. Selected
@@ -118,7 +118,7 @@ separate work.
 
 ## Independent GitHub Pages review site
 
-`.github/workflows/grapharch-pages.yml` publishes the same complete selected-source
+`.github/workflows/grapharch.yml` publishes the same complete selected-source
 assembly at <https://ekgf.github.io/dprod/>. It installs GraphArch with the
 GraphArch action step `uses: EKGF/grapharch@<release commit> # v<version>`
 (`mode: install`); no branch or PR build code runs. `github-pages.json` supplies only hosting metadata. The ReSpec
@@ -153,7 +153,7 @@ edition's file names.
 
 ### Published generator binary
 
-The GraphArch action step in `grapharch-pages.yml` pins one exact release by its
+The GraphArch action step in `grapharch.yml` pins one exact release by its
 commit, with the version as a comment, so that Dependabot can bump it. The
 action verifies the release checksum and source provenance before execution; it
 does not compile the generator or fall back to a source build. The build script
