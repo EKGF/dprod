@@ -423,7 +423,7 @@ class CentralPublicationTests(unittest.TestCase):
                 validate_asset('diagram.svg', unsafe)
 
     def test_workflow_executes_only_leading_branch_code_and_separates_deploy_credentials(self):
-        workflow = (ROOT / '.github/workflows/grapharch-pages.yml').read_text()
+        workflow = (ROOT / '.github/workflows/grapharch.yml').read_text()
         self.assertIn('pull_request_target:', workflow)
         self.assertIn('ref: develop', workflow)
         self.assertNotIn('pull_request.head.sha', workflow)

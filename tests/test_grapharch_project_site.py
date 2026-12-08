@@ -38,7 +38,7 @@ class ProjectSiteTests(unittest.TestCase):
         self.assertEqual(manifest['publications'][0]['label'], 'DPROD 1.0 (Beta)')
 
     def test_ci_retains_a_static_project_preview(self):
-        workflow = (ROOT / ".github" / "workflows" / "grapharch-pages.yml").read_text()
+        workflow = (ROOT / ".github" / "workflows" / "grapharch.yml").read_text()
         self.assertIn("Rebuild every selected source", workflow)
         self.assertIn("--manifest publication/publications.json", workflow)
         self.assertIn("output/grapharch-pages/website/", workflow)

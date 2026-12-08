@@ -1,4 +1,4 @@
-name: GraphArch GitHub Pages
+name: GraphArch
 
 # Publish the GraphArch artifact through GitHub Pages at ekgf.org/dprod/.
 # Only trusted develop code executes; selected branch/PR sources are Git blobs.
