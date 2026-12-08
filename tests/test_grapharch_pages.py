@@ -37,7 +37,7 @@ class PagesPublicationTests(unittest.TestCase):
                 prepare_artifact(stage, '/dprod')
 
     def test_pages_workflow_uses_grapharch_action_and_no_vercel_credentials(self):
-        workflow = (ROOT / '.github/workflows/grapharch-pages.yml').read_text()
+        workflow = (ROOT / '.github/workflows/grapharch.yml').read_text()
         self.assertRegex(workflow, r'uses: EKGF/grapharch/.github/actions/grapharch@latest')
         self.assertIn('--generator-revision "${{ steps.grapharch.outputs.revision }}"', workflow)
         self.assertIn('--generator-version "${{ steps.grapharch.outputs.version }}"', workflow)
