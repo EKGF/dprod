@@ -28,21 +28,27 @@
 
 ############################# Reusable Schedules #############################
 
-ex:daily-0900-london a dprod:Schedule ;
-    rdfs:label "Daily at 09:00 Europe/London" ;
-    dct:conformsTo dprod:Rfc5545ScheduleFormat ;
-    dprod:scheduleExpression "DTSTART;TZID=Europe/London:20260101T090000\nRRULE:FREQ=DAILY" .
+# The ODCS document states its times at UTC-8 (timeOfAvailability 09:00-08:00
+# and the -08:00 lifecycle dates), so the schedules use the fixed-offset IANA
+# zone Etc/GMT+8 (POSIX sign convention: UTC-8). ODCS gives the cron schedule
+# no timezone; a crontab dprod:Schedule must declare one, and UTC-8 is taken
+# from the rest of the document.
 
-ex:daily-2000-london a dprod:Schedule ;
-    rdfs:label "Daily at 20:00 Europe/London" ;
+ex:dailyAtMidnightUtcMinus8 a dprod:Schedule ;
+    rdfs:label "Daily at 00:00 UTC-8" ;
+    dct:conformsTo dprod:Rfc5545ScheduleFormat ;
+    dprod:scheduleExpression "DTSTART;TZID=Etc/GMT+8:20260101T000000\nRRULE:FREQ=DAILY" .
+
+ex:nightlyAt2000 a dprod:Schedule ;
+    rdfs:label "Daily at 20:00 UTC-8 (ODCS schedule 0 20 * * *, scheduler cron)" ;
     dct:conformsTo dprod:PosixCrontabScheduleFormat ;
     dprod:scheduleExpression "0 20 * * *" ;
-    dprod:scheduleTimeZone "Europe/London" .
+    dprod:scheduleTimeZone "Etc/GMT+8" .
 
-ex:monthly-day-5-london a dprod:Schedule ;
-    rdfs:label "Monthly on day 5 in Europe/London" ;
+ex:monthlyOnThe5th a dprod:Schedule ;
+    rdfs:label "Monthly on day 5 at 00:00 UTC-8" ;
     dct:conformsTo dprod:Rfc5545ScheduleFormat ;
-    dprod:scheduleExpression "DTSTART;TZID=Europe/London:20260105T000000\nRRULE:FREQ=MONTHLY;BYMONTHDAY=5" .
+    dprod:scheduleExpression "DTSTART;TZID=Etc/GMT+8:20260105T000000\nRRULE:FREQ=MONTHLY;BYMONTHDAY=5" .
 
 
 ############################# Inline Domain Vocabulary #########################
@@ -50,17 +56,13 @@ ex:monthly-day-5-london a dprod:Schedule ;
 
 ex:scheme
   a skos:ConceptScheme ;
-  rdfs:label "DPROD vocabulary" ;
-  dct:description "Concept scheme for the DPROD vocabulary."@en ;
-.
-
-# --- Purpose operand ---
-odrl:purpose
-  dprod:operandSource dprod:requestSource ;
-  dprod:operandProperty odrl:purpose ;
+  rdfs:label "Example concept scheme" ;
+  dct:description "Concept scheme for the example values used in this file."@en ;
 .
 
 # --- Actions ---
+# ODRL requires every action outside the ODRL vocabulary to be declared as an
+# odrl:Action included in an ODRL action.
 ex:deliver
   a odrl:Action, skos:Concept ;
   rdfs:isDefinedBy ex: ;
@@ -74,6 +76,7 @@ ex:conformTo
   rdfs:isDefinedBy ex: ;
   rdfs:label "conform to" ;
   dct:description "Conform to a schema or specification."@en ;
+  odrl:includedIn odrl:use ;
 .
 
 ex:notify
@@ -84,15 +87,33 @@ ex:notify
   odrl:includedIn odrl:inform ;
 .
 
-ex:report
+ex:reportUsage
   a odrl:Action, skos:Concept ;
   rdfs:isDefinedBy ex: ;
-  rdfs:label "report" ;
+  rdfs:label "report usage" ;
   dct:description "Submit usage reports."@en ;
   odrl:includedIn odrl:inform ;
 .
 
 # --- Operands ---
+ex:requestPurpose
+  a odrl:LeftOperand, skos:Concept ;
+  rdfs:isDefinedBy ex: ;
+  rdfs:label "request purpose" ;
+  dct:description "The purpose the requester states, as odrl:purpose on the request."@en ;
+  dprod:operandSource dprod:requestSource ;
+  dprod:operandProperty odrl:purpose ;
+.
+
+ex:retentionAge
+  a odrl:LeftOperand, skos:Concept ;
+  rdfs:isDefinedBy ex: ;
+  rdfs:label "retention age" ;
+  dct:description "How long the data has been kept, as recorded in the state snapshot."@en ;
+  dprod:operandSource dprod:stateSource ;
+  dprod:operandProperty ex:retentionAge ;
+.
+
 ex:timeliness
   a odrl:LeftOperand, skos:Concept ;
   rdfs:isDefinedBy ex: ;
@@ -118,15 +139,6 @@ ex:volumeCount
   dct:description "Row or record count."@en ;
   dprod:operandSource dprod:stateSource ;
   dprod:operandProperty ex:volumeCount ;
-.
-
-ex:retentionPeriod
-  a odrl:LeftOperand, skos:Concept ;
-  rdfs:isDefinedBy ex: ;
-  rdfs:label "retention period" ;
-  dct:description "How long the data has been retained."@en ;
-  dprod:operandSource dprod:stateSource ;
-  dprod:operandProperty ex:retentionPeriod ;
 .
 
 ex:channel
@@ -222,6 +234,13 @@ ex:staging
   rdfs:label "staging" ;
 .
 
+ex:buyerAnalytics
+  a skos:Concept ;
+  skos:inScheme ex:scheme ;
+  rdfs:label "buyer analytics" ;
+  dct:description "Analysis of buyers, which seller-perspective data cannot support."@en ;
+.
+
 
 # =============================================================================
 # 1. CONTRACT FUNDAMENTALS
@@ -246,26 +265,26 @@ ex:staging
 #
 # DPROD Contracts:
 
-ex:seller-data-team a odrl:Party ;
+ex:sellerDataTeam a odrl:Party ;
     rdfs:label "Seller Data Team" ;
-    odrl:partOf ex:climate-quantum-inc .
+    odrl:partOf ex:climateQuantumInc .
 
-ex:climate-quantum-inc a odrl:PartyCollection ;
+ex:climateQuantumInc a odrl:PartyCollection ;
     rdfs:label "Climate Quantum Inc" .
 
-ex:seller-data a odrl:AssetCollection ;
+ex:sellerData a odrl:AssetCollection ;
     rdfs:label "Seller Data Product" ;
     dct:description "Views built on top of the seller tables." .
 
-ex:contract-seller-quantum a dprod:DataOffer ;
+ex:sellerDataContract a dprod:DataOffer ;
     rdfs:label "Seller Data Contract (My Quantum)" ;
     dct:description "Views built on top of the seller tables. Predict sales over time." ;
     dct:hasVersion "1.1.0" ;
     dct:created "2022-11-15T02:59:43+00:00"^^xsd:dateTime ;
     odrl:profile <https://ekgf.org/dprod/spec/develop/contracts/profile/> ;
-    odrl:assigner ex:seller-data-team ;
-    odrl:target ex:seller-data ;
-    dprod:offerLifecycleStatus dprod:Active ;
+    odrl:assigner ex:sellerDataTeam ;
+    odrl:target ex:sellerData ;
+    dprod:offerLifecycleStatus dprod:Published ;
 
 
 # =============================================================================
@@ -287,16 +306,19 @@ ex:contract-seller-quantum a dprod:DataOffer ;
 # ─────────────────────────────────────────────────
 #
 # DPROD Contracts:
+#   frequency 1 d is a daily schedule. timeOfAvailability 09:00-08:00 is
+#   09:00 at UTC-8: each day's data must be available by then, so the duty
+#   falls due at 00:00 UTC-8 with a nine-hour deadline.
 #   driver: regulatory says why the SLA exists, not when it applies, so it
 #   stays in ODCS.
 
     odrl:obligation [
         a odrl:Duty ;
-        rdfs:label "Daily data delivery by 09:00" ;
-        dprod:subjectOfDuty ex:seller-data-team ;
+        rdfs:label "slaProperties frequency + timeOfAvailability: daily, available by 09:00 UTC-8" ;
+        dprod:subjectOfDuty ex:sellerDataTeam ;
         odrl:action ex:deliver ;
-        dprod:schedule ex:daily-0900-london ;
-        dprod:deadline "PT1H"^^xsd:duration
+        dprod:schedule ex:dailyAtMidnightUtcMinus8 ;
+        dprod:deadline "PT9H"^^xsd:duration
     ] ;
 
 
@@ -318,7 +340,7 @@ ex:contract-seller-quantum a dprod:DataOffer ;
     odrl:obligation [
         a odrl:Duty ;
         rdfs:label "Data latency SLA (max 4 days)" ;
-        dprod:subjectOfDuty ex:seller-data-team ;
+        dprod:subjectOfDuty ex:sellerDataTeam ;
         odrl:action [
             rdf:value ex:conformTo ;
             odrl:refinement [
@@ -381,12 +403,12 @@ ex:contract-seller-quantum a dprod:DataOffer ;
 #   The quality rule becomes a conformance duty whose action is refined by
 #   completeness: the refinement states what the duty requires.
 #   ODCS severity/businessImpact are operational metadata, not policy.
-#   ODCS schedule (cron) maps to an identified dprod:schedule.
+#   ODCS schedule (cron) maps to an identified POSIX crontab dprod:Schedule.
 
     odrl:obligation [
         a odrl:Duty ;
-        rdfs:label "No null values in transaction date" ;
-        dprod:subjectOfDuty ex:seller-data-team ;
+        rdfs:label "quality nullValues mustBe 0, schedule 0 20 * * *" ;
+        dprod:subjectOfDuty ex:sellerDataTeam ;
         odrl:action [
             rdf:value ex:conformTo ;
             odrl:refinement [
@@ -396,8 +418,8 @@ ex:contract-seller-quantum a dprod:DataOffer ;
                 odrl:rightOperand "100"^^xsd:decimal
             ]
         ] ;
-        odrl:target ex:tbl-core-payments ;
-        dprod:schedule ex:daily-2000-london
+        odrl:target ex:tblCorePayments ;
+        dprod:schedule ex:nightlyAt2000
     ] ;
 
 
@@ -428,7 +450,7 @@ ex:contract-seller-quantum a dprod:DataOffer ;
     odrl:obligation [
         a odrl:Duty ;
         rdfs:label "Row count above 1M" ;
-        dprod:subjectOfDuty ex:seller-data-team ;
+        dprod:subjectOfDuty ex:sellerDataTeam ;
         odrl:action [
             rdf:value ex:conformTo ;
             odrl:refinement [
@@ -438,8 +460,8 @@ ex:contract-seller-quantum a dprod:DataOffer ;
                 odrl:rightOperand "1000000"^^xsd:integer
             ]
         ] ;
-        odrl:target ex:tbl-core-payments ;
-        dprod:schedule ex:daily-2000-london
+        odrl:target ex:tblCorePayments ;
+        dprod:schedule ex:nightlyAt2000
     ] ;
 
 
@@ -457,17 +479,18 @@ ex:contract-seller-quantum a dprod:DataOffer ;
 # ─────────────────────────────────────────────────
 #
 # DPROD Contracts:
-#   Retention becomes a delete duty: "must delete when retention exceeds 3 years."
+#   Retention becomes a delete duty that applies once the data has been kept
+#   for 3 years: an ex:retentionAge constraint.
 
     odrl:obligation [
         a odrl:Duty ;
-        rdfs:label "Data retention limit (3 years)" ;
-        dprod:subjectOfDuty ex:seller-data-team ;
+        rdfs:label "slaProperties retention 3 y: delete once kept for 3 years" ;
+        dprod:subjectOfDuty ex:sellerDataTeam ;
         odrl:action odrl:delete ;
         odrl:constraint [
             a odrl:Constraint ;
-            odrl:leftOperand ex:retentionPeriod ;
-            odrl:operator odrl:gt ;
+            odrl:leftOperand ex:retentionAge ;
+            odrl:operator odrl:gteq ;
             odrl:rightOperand "P3Y"^^xsd:duration
         ]
     ] ;
@@ -503,7 +526,7 @@ ex:contract-seller-quantum a dprod:DataOffer ;
     odrl:obligation [
         a odrl:Duty ;
         rdfs:label "Slack support (#product-help)" ;
-        dprod:subjectOfDuty ex:seller-data-team ;
+        dprod:subjectOfDuty ex:sellerDataTeam ;
         odrl:action [
             rdf:value ex:notify ;
             odrl:refinement [
@@ -518,7 +541,7 @@ ex:contract-seller-quantum a dprod:DataOffer ;
     odrl:obligation [
         a odrl:Duty ;
         rdfs:label "Email support (datacontract-ann)" ;
-        dprod:subjectOfDuty ex:seller-data-team ;
+        dprod:subjectOfDuty ex:sellerDataTeam ;
         odrl:action [
             rdf:value ex:notify ;
             odrl:refinement [
@@ -533,7 +556,7 @@ ex:contract-seller-quantum a dprod:DataOffer ;
     odrl:obligation [
         a odrl:Duty ;
         rdfs:label "Teams issue support (9-5 CET)" ;
-        dprod:subjectOfDuty ex:seller-data-team ;
+        dprod:subjectOfDuty ex:sellerDataTeam ;
         odrl:action [
             rdf:value ex:notify ;
             odrl:refinement [
@@ -588,29 +611,29 @@ ex:contract-seller-quantum a dprod:DataOffer ;
 
     odrl:permission [
         a odrl:Permission ;
-        rdfs:label "MicroStrategy read access" ;
-        odrl:assignee ex:microstrategy-users ;
+        rdfs:label "roles: microstrategy_user_opr, access: read" ;
+        odrl:assignee ex:microstrategyUsers ;
         odrl:action odrl:read
     ] ;
 
     odrl:permission [
         a odrl:Permission ;
         rdfs:label "BigQuery read access" ;
-        odrl:assignee ex:bq-queryman-users ;
+        odrl:assignee ex:bqQuerymanUsers ;
         odrl:action odrl:read
     ] ;
 
     odrl:permission [
         a odrl:Permission ;
         rdfs:label "Risk data read access" ;
-        odrl:assignee ex:risk-data-users ;
+        odrl:assignee ex:riskDataUsers ;
         odrl:action odrl:read
     ] ;
 
     odrl:permission [
         a odrl:Permission ;
         rdfs:label "BigQuery Unica write access" ;
-        odrl:assignee ex:bq-unica-users ;
+        odrl:assignee ex:bqUnicaUsers ;
         odrl:action odrl:modify
     ] ;
 
@@ -681,17 +704,19 @@ ex:contract-seller-quantum a dprod:DataOffer ;
 #
 # DPROD Contracts:
 #   ODCS limitations are free text — unenforceable.
-#   DPROD Contracts turns limitations into machine-evaluable prohibitions.
+#   DPROD Contracts turns limitations into machine-evaluable prohibitions:
+#   the data has no buyer information, so it must not be used for buyer
+#   analytics.
 
     odrl:prohibition [
         a odrl:Prohibition ;
-        rdfs:label "No use as buyer data source" ;
+        rdfs:label "description.limitations: no buyer information" ;
         odrl:action odrl:use ;
         odrl:constraint [
             a odrl:Constraint ;
-            odrl:leftOperand odrl:purpose ;
+            odrl:leftOperand ex:requestPurpose ;
             odrl:operator odrl:eq ;
-            odrl:rightOperand "buyer-analytics"
+            odrl:rightOperand ex:buyerAnalytics
         ]
     ] ;
 
@@ -735,8 +760,8 @@ ex:contract-seller-quantum a dprod:DataOffer ;
     odrl:obligation [
         a odrl:Duty ;
         rdfs:label "Monthly usage reporting" ;
-        odrl:action ex:report ;
-        dprod:schedule ex:monthly-day-5-london ;
+        odrl:action ex:reportUsage ;
+        dprod:schedule ex:monthlyOnThe5th ;
         dprod:deadline "P5D"^^xsd:duration
     ] .
 
@@ -745,25 +770,25 @@ ex:contract-seller-quantum a dprod:DataOffer ;
 # PARTIES (referenced above)
 # =============================================================================
 
-ex:microstrategy-users a odrl:Party ;
+ex:microstrategyUsers a odrl:Party ;
     rdfs:label "MicroStrategy Users" .
 
-ex:bq-queryman-users a odrl:Party ;
+ex:bqQuerymanUsers a odrl:Party ;
     rdfs:label "BigQuery Query Users" .
 
-ex:risk-data-users a odrl:Party ;
+ex:riskDataUsers a odrl:Party ;
     rdfs:label "Risk Data Access Users" .
 
-ex:bq-unica-users a odrl:Party ;
+ex:bqUnicaUsers a odrl:Party ;
     rdfs:label "BigQuery Unica Users" .
 
-ex:tbl-core-payments a odrl:Asset ;
+ex:tblCorePayments a odrl:Asset ;
     rdfs:label "Core Payment Metrics" ;
-    odrl:partOf ex:seller-data .
+    odrl:partOf ex:sellerData .
 
-ex:receivers-master a odrl:Asset ;
+ex:receiversMaster a odrl:Asset ;
     rdfs:label "Receivers Master Data" ;
-    odrl:partOf ex:seller-data .
+    odrl:partOf ex:sellerData .
 
 
 # =============================================================================

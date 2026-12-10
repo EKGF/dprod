@@ -1,9 +1,10 @@
 import json
+import re
 import os
 import shutil
 import subprocess
 
-from rdflib import XSD, OWL, PROV, RDFS, SH
+from rdflib import Graph, XSD, OWL, PROV, RDFS, SH
 
 from functions import *
 from node_shape import NodeShape
@@ -13,7 +14,8 @@ from jinja import generate_spec_page
 from globals import ontology_namespace_iri, shapes_graph_ns_iri, contracts_shapes_ns_iri, LINKEDIN
 from jsonld_context import ApplicationContext, SimpleContext
 from contract_sections import (
-    split_node_shapes, contract_extension_properties,
+    split_node_shapes, contract_extension_properties, contract_vocabulary_groups,
+    core_concept_vocabulary_groups,
 )
 
 
@@ -91,6 +93,29 @@ def add_to_context(g, node_shape_iri, node_shapes: dict):
         PropertyShape(node_shape=node_shape, shape_iri=property_shape_iri, g=g)
 
 
+def rendered_anchors(classes, contract_classes, extension_properties) -> tuple[dict, set]:
+    """Map each DPROD term the class and extension sections define to its
+    anchor, and collect every id the page already uses, including the static
+    ones in the template."""
+    rendered = {}
+    taken = set(re.findall(r'\bid=["\']([^"\'{}]+)["\']', open('respec/template.html', encoding='utf-8').read()))
+    for cls in classes:
+        taken.add(cls.html_id())
+        for prop in cls.properties.values():
+            taken.add(prop.anchor_id())
+    for cls in contract_classes:
+        rendered[str(cls.axiom_iri)] = cls.html_id()
+        taken.add(cls.html_id())
+        for prop in cls.properties.values():
+            taken.add(prop.anchor_id())
+            if str(prop.axiom_iri).startswith(ontology_namespace_iri):
+                rendered.setdefault(str(prop.axiom_iri), prop.anchor_id())
+    for prop in extension_properties:
+        rendered[prop.iri] = prop.html_id()
+        taken.add(prop.html_id())
+    return rendered, taken
+
+
 def main():
     print("Generating the specification...")
 
@@ -146,6 +171,21 @@ def main():
         'EvaluationContext',
     ])
 
+    extension_properties = contract_extension_properties(g)
+    rendered, taken_ids = rendered_anchors(classes, contract_classes, extension_properties)
+    core_groups = core_concept_vocabulary_groups(
+        g,
+        Graph().parse('./ontology/dprod/dprod-ontology.ttl', format='ttl'),
+        rendered,
+        taken_ids,
+    )
+    vocabulary_groups = contract_vocabulary_groups(
+        g,
+        Graph().parse('./dprod-contracts/dprod-contracts.ttl', format='ttl'),
+        rendered,
+        taken_ids,
+    )
+
     if os.path.exists('dist'):
         shutil.rmtree('dist')
 
@@ -156,7 +196,9 @@ def main():
     generate_spec_page({
         'classes': classes,
         'contract_classes': contract_classes,
-        'contract_extension_properties': contract_extension_properties(g),
+        'contract_extension_properties': extension_properties,
+        'core_vocabulary_groups': core_groups,
+        'contract_vocabulary_groups': vocabulary_groups,
         'examples': examples,
         'contract_examples': contract_examples,
         'branch': detect_branch(),

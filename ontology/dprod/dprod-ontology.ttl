@@ -76,6 +76,68 @@ dprod:DataProductLifecycleStatus
   rdfs:isDefinedBy dprod: ;
   rdfs:label "data product lifecycle status" ;
   rdfs:seeAlso <https://edmcouncil.org/wp-content/uploads/2024/03/EDMWebinar_DPSIG_04-30-Presentation.pdf#page=7> ;
+  skos:hasTopConcept dprod:Ideation , dprod:Design , dprod:Build ,
+    dprod:Deploy , dprod:Consume , dprod:Retire ;
+.
+
+dprod:Ideation
+  a skos:Concept ;
+  rdfs:isDefinedBy dprod: ;
+  rdfs:label "ideation" ;
+  skos:prefLabel "ideation"@en ;
+  skos:definition "A business need is identified and the data product is conceived as an idea to meet it."@en ;
+  skos:inScheme dprod:DataProductLifecycleStatus ;
+  skos:topConceptOf dprod:DataProductLifecycleStatus ;
+.
+
+dprod:Design
+  a skos:Concept ;
+  rdfs:isDefinedBy dprod: ;
+  rdfs:label "design" ;
+  skos:prefLabel "design"@en ;
+  skos:definition "The data product is designed to meet the business need identified in ideation: its architecture, prototypes, and the sourcing and curation of its data."@en ;
+  skos:inScheme dprod:DataProductLifecycleStatus ;
+  skos:topConceptOf dprod:DataProductLifecycleStatus ;
+.
+
+dprod:Build
+  a skos:Concept ;
+  rdfs:isDefinedBy dprod: ;
+  rdfs:label "build" ;
+  skos:prefLabel "build"@en ;
+  skos:definition "The data product is developed from both the technical and the business perspective, covering every deliverable of the design, including data quality measures, lineage and catalog metadata."@en ;
+  skos:inScheme dprod:DataProductLifecycleStatus ;
+  skos:topConceptOf dprod:DataProductLifecycleStatus ;
+.
+
+dprod:Deploy
+  a skos:Concept ;
+  rdfs:isDefinedBy dprod: ;
+  rdfs:label "deploy" ;
+  skos:prefLabel "deploy"@en ;
+  skos:definition "The data product is published for consumption, for example in a data marketplace, with its data sharing agreements or contracts and a feedback mechanism for consumers."@en ;
+  skos:inScheme dprod:DataProductLifecycleStatus ;
+  skos:topConceptOf dprod:DataProductLifecycleStatus ;
+.
+
+dprod:Consume
+  a skos:Concept ;
+  rdfs:isDefinedBy dprod: ;
+  rdfs:label "consume" ;
+  skos:prefLabel "consume"@en ;
+  skos:definition "The data product is discoverable and in use: consumers find it, subscribe to it and receive its data."@en ;
+  skos:inScheme dprod:DataProductLifecycleStatus ;
+  skos:topConceptOf dprod:DataProductLifecycleStatus ;
+.
+
+dprod:Retire
+  a skos:Concept ;
+  rdfs:isDefinedBy dprod: ;
+  rdfs:label "retire" ;
+  skos:prefLabel "retire"@en ;
+  skos:definition "The data product is obsolete and being withdrawn from use; retention policies apply to its data, and consumers and dependent products are told of any replacement source."@en ;
+  skos:inScheme dprod:DataProductLifecycleStatus ;
+  skos:topConceptOf dprod:DataProductLifecycleStatus ;
 .
 
 dprod:InformationSensitivityClassification

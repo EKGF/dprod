@@ -5,8 +5,8 @@ from dataclasses import dataclass
 from rdflib import URIRef, BNode, Graph, Literal, RDFS, DCTERMS, SH
 
 import node_shape
-from globals import debug, IGNORED_PROPERTY_SHAPE_PREDICATES, ontology_namespace_iri
-from functions import short_name, null_html_string, shacl_short_name, is_empty_string, cast_to_uri_ref
+from globals import debug, IGNORED_PROPERTY_SHAPE_PREDICATES, ontology_namespace_iri, contracts_shapes_ns_iri
+from functions import short_name, null_html_string, shacl_short_name, is_empty_string, cast_to_uri_ref, class_anchor
 
 
 @dataclass(init=False)
@@ -23,6 +23,8 @@ class PropertyShape:
     range_short: str = None
     datatype: URIRef = None
     shacl_class: URIRef = None
+    domain_anchor: str = None
+    range_anchor: str = None
 
     def __init__(self, g: Graph, shape_iri: URIRef, **kwargs):
         if shape_iri is None:
@@ -107,11 +109,13 @@ class PropertyShape:
             self.range = self.datatype
         if self.range is not None:
             self.range_short = g.namespace_manager.normalizeUri(self.range)
+            self.range_anchor = class_anchor(g, self.range)
             return
 
     def _init_domain(self, g):
         self.domain = self.node_shape.axiom_iri
         self.domain_short = g.namespace_manager.normalizeUri(self.domain)
+        self.domain_anchor = class_anchor(g, self.domain)
 
     def html_id(self):
         """Return the id to be used in the generated HTML for this property"""
@@ -124,19 +128,27 @@ class PropertyShape:
             return short_name(self.axiom_iri).lower()
         return self.shape_name.lower()
 
+    def anchor_id(self):
+        """Return the id of this property's heading in the generated HTML.
+        Contract classes share property names (effectiveDate is on both
+        DataOffer and DataContract), so their property headings are scoped
+        with the class id."""
+        if str(self.node_shape.shape_iri).startswith(contracts_shapes_ns_iri):
+            return f"{self.node_shape.html_id()}-{self.html_id()}"
+        return self.html_id()
+
     def href(self):
-        """Return the href value that provides the shortest way to reach the property's section, which
-         may be on the same page if it's part of a local shape or class, 
-         or on another page if it's part of a different shape or class."""
+        """Return the href of the property's identifier: its own section for
+        a DPROD property, the defining vocabulary for any other."""
         if self.axiom_iri.__contains__(ontology_namespace_iri):
-            return f"#{self.axiom_iri.replace(ontology_namespace_iri, '').lower()}"
+            return f"#{self.anchor_id()}"
         return self.axiom_iri
 
     def html_domain(self):
         if self.domain is None:
             return ''
-        if self.domain.__contains__(ontology_namespace_iri):
-            return f"""<a href="#{self.domain.replace(ontology_namespace_iri, '').lower()}" title="{self.domain}">{self.domain_short}</a>"""
+        if self.domain_anchor is not None:
+            return f"""<a href="#{self.domain_anchor}" title="{self.domain}">{self.domain_short}</a>"""
         return f"""<a href="{self.domain}" title="{self.domain}">{self.domain_short}</a>"""
 
     def html_range(self):
@@ -145,6 +157,6 @@ class PropertyShape:
         if self.range_short is None:
             raise ValueError(
                 f"Missing \"range_short\" for property \"{self.name}\" of class \"{self.node_shape.shape_iri}\" while a range has been set: {self.range}")
-        if self.range.__contains__(ontology_namespace_iri):
-            return f"""<a href="#{self.range.replace(ontology_namespace_iri, '').lower()}" title="{self.range}">{self.range_short}</a>"""
+        if self.range_anchor is not None:
+            return f"""<a href="#{self.range_anchor}" title="{self.range}">{self.range_short}</a>"""
         return f"""<a href="{self.range}" title="{self.range}">{self.range_short}</a>"""

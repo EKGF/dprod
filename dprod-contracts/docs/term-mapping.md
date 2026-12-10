@@ -50,8 +50,8 @@ ex:contract a dprod:DataOffer ;
 **Source:** W3C PROV
 **Example:**
 ```turtle
-ex:contract-v2 a dprod:DataOffer ;
-    prov:wasRevisionOf ex:contract-v1 .
+ex:contractV2 a dprod:DataOffer ;
+    prov:wasRevisionOf ex:contractV1 .
 ```
 
 ### Lifecycle Status and Duty State
@@ -63,12 +63,12 @@ ex:contract-v2 a dprod:DataOffer ;
 - `dprod:contractLifecycleStatus` on `dprod:DataContract` (administrative)
 **Cardinality:** 0..1 each
 **Super-property:** `dprod:lifecycleStatus`
-**Range:** `skos:Concept`. DPROD schemes are optional; enterprises MAY supply their own SKOS taxonomies.
+**Range:** `skos:Concept`. DPROD schemes (for offers and contracts, `dprod:DataContractLifecycleStatus`) are optional; enterprises MAY supply their own SKOS taxonomies.
 
 **Business term:** `duty state`
 **DPROD state property:** `dprod:dutyState` on `odrl:Duty` (evaluator-computed at runtime)
 **Cardinality:** 0..1
-**Range:** `skos:Concept`. The standard evaluation algorithm transitions between `dprod:Pending`, `dprod:Active`, `dprod:Fulfilled`, and `dprod:Violated`.
+**Range:** `skos:Concept`. The standard evaluation algorithm transitions between the `dprod:DutyStateScheme` concepts `dprod:Pending`, `dprod:Active`, `dprod:Fulfilled`, and `dprod:Violated`.
 
 `dprod:dutyState` is not a sub-property of `dprod:lifecycleStatus`: state is computed, while lifecycle status is authored.
 **Source:** DPROD
@@ -124,11 +124,11 @@ dprod:deadline "P30D"^^xsd:duration .
 **Source:** DPROD
 **Example:**
 ```turtle
-ex:daily-0600-london a dprod:Schedule ;
+ex:dailyAt0600 a dprod:Schedule ;
     dct:conformsTo dprod:Rfc5545ScheduleFormat ;
     dprod:scheduleExpression "DTSTART;TZID=Europe/London:20260101T060000\nRRULE:FREQ=DAILY" .
 
-ex:deliveryDuty dprod:schedule ex:daily-0600-london .
+ex:deliveryDuty dprod:schedule ex:dailyAt0600 .
 ```
 
 ---
@@ -232,7 +232,7 @@ odrl:obligation [
     dprod:subjectOfDuty ex:dataTeam ;
     odrl:action ex:deliver ;
     odrl:target ex:marketPrices ;
-    dprod:schedule ex:daily-0600-london ;
+    dprod:schedule ex:dailyAt0600 ;
     dprod:deadline "PT30M"^^xsd:duration
 ] .
 ```
@@ -276,27 +276,34 @@ odrl:obligation [
 ### Change Notification
 
 **Business term:** `notification`, `advance notice`, `change alert`
-**DPROD pattern:** `odrl:Duty` with `ex:notify`, with the notice period recorded as an agreed term such as `ex:noticePeriod`.[^notice]
+**DPROD pattern:** `odrl:Duty` with `ex:notify`, refined by `ex:noticeGiven` `odrl:gteq` the agreed notice period.[^notice]
 **Example:**
 ```turtle
 odrl:obligation [
     a odrl:Duty ;
     dprod:subjectOfDuty ex:dataTeam ;
-    odrl:action ex:notify ;
-    odrl:target ex:schemaChanges ;
-    ex:noticePeriod "P14D"^^xsd:duration
+    odrl:action [
+        rdf:value ex:notify ;
+        odrl:refinement [
+            a odrl:Constraint ;
+            odrl:leftOperand ex:noticeGiven ;
+            odrl:operator odrl:gteq ;
+            odrl:rightOperand "P14D"^^xsd:duration
+        ]
+    ] ;
+    odrl:target ex:schemaChanges
 ] .
 ```
 
 ### Usage Reporting
 
 **Business term:** `usage report`, `consumption report`
-**DPROD pattern:** `odrl:Duty` with `ex:report` + `dprod:deadline`
+**DPROD pattern:** `odrl:Duty` with `ex:reportUsage` + `dprod:deadline`
 **Example:**
 ```turtle
 odrl:obligation [
     a odrl:Duty ;
-    odrl:action ex:report ;
+    odrl:action ex:reportUsage ;
     odrl:target ex:usageStats ;
     dprod:deadline "P30D"^^xsd:duration
 ] .
@@ -339,7 +346,7 @@ odrl:permission [
     odrl:target ex:data ;
     odrl:constraint [
         a odrl:Constraint ;
-        odrl:leftOperand odrl:purpose ;
+        odrl:leftOperand ex:requestPurpose ;
         odrl:operator odrl:eq ;
         odrl:rightOperand ex:analytics
     ]
@@ -359,14 +366,20 @@ odrl:permission [
 | Done | Successfully completed | `dprod:Fulfilled` |
 | Breached | Deadline passed without completion | `dprod:Violated` |
 
-### Contract States
+Duty states are the concepts of `dprod:DutyStateScheme`, computed by an evaluator.
 
-| State | Business meaning | DPROD value |
-|-------|-----------------|-------------|
-| Not yet active | Effective date not reached | `dprod:Pending` |
-| Live | In force, duties being tracked | `dprod:Active` |
-| Complete | All obligations met | `dprod:Fulfilled` |
-| Breached | Material obligation violated | `dprod:Violated` |
+### Offer and Contract Statuses
+
+Offer and contract statuses are authored, not computed, and have no defined transitions. The optional `dprod:DataContractLifecycleStatus` scheme supplies:
+
+| Status | Business meaning | DPROD value |
+|--------|-----------------|-------------|
+| Draft | Being prepared (offers and contracts) | `dprod:Draft` |
+| Published | Open to acceptance (offers) | `dprod:Published` |
+| Live | Agreed and binding (contracts) | `dprod:InForce` |
+| Withdrawn | No longer open to acceptance (offers) | `dprod:Withdrawn` |
+| Replaced | Replaced by a newer version (offers and contracts) | `dprod:Superseded` |
+| Ended | Past its expiration date (contracts) | `dprod:Expired` |
 
 ---
 
@@ -400,7 +413,7 @@ odrl:permission [
 | Deadline | `dprod:deadline` | DPROD |
 | Contract link | `dprod:acceptsOffer` | DPROD |
 
-[^notice]: DPROD does not yet evaluate a notice period. A `dprod:deadline` runs forward from when a duty becomes active, not back from a later action, so an evaluator cannot tell a timely notice from a late one. The property records what the parties agreed, and checking it is left to the change process.
+[^notice]: A `dprod:deadline` runs forward from when a duty becomes active, not back from a later action, so it cannot express advance notice. The notice requirement is therefore a refinement of the notify action: `ex:noticeGiven` is an `odrl:LeftOperand` minted in the `ex:` namespace, bound with `dprod:operandSource dprod:stateSource` and `dprod:operandProperty ex:noticeGiven`, so the evaluator reads how far ahead the notification was given from the state snapshot and compares it with `odrl:gteq P14D`.
 
 ---
 

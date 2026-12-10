@@ -530,7 +530,7 @@
       Harmonize Data Schemas: Using shared schemas helps unify different data formats.
       For instance, the <a href="dprod.ttl">DPROD</a> specification provides a
       <!--suppress HtmlUnknownAnchorTarget -->
-      common set of rules for defining a <a href="#dataproduct">Data Product</a>.
+      common set of rules for defining a <a href="#dataproductshape">Data Product</a>.
       Users of DPROD can extend this schema as needed.
     </li>
   </ul>
@@ -538,7 +538,7 @@
   The [[dprod]] specification builds on DCAT [[vocab-dcat-3]] by connecting
   <a href="https://www.w3.org/TR/vocab-dcat-3/#Class:Data_Service">DCAT Data Services</a> to
   <!--suppress HtmlUnknownAnchorTarget -->
-  DPROD <a href="#dataproduct">Data Products</a> using
+  DPROD <a href="#dataproductshape">Data Products</a> using
   <!--suppress HtmlUnknownAnchorTarget -->
   <a href="#inputport">input</a> and
   <!--suppress HtmlUnknownAnchorTarget -->
@@ -558,7 +558,7 @@
     <li>
       To provide unambiguous and sharable semantics to answer the question:
       <!--suppress HtmlUnknownAnchorTarget -->
-      'What is a <a href="#dataproduct">data product</a>?'
+      'What is a <a href="#dataproductshape">data product</a>?'
     </li>
     <li>
       Be simple for anyone to use, but expressive enough to power large data marketplaces
@@ -780,6 +780,48 @@
   </table>
 </section>
 
+{% macro vocabulary_group(group) %}
+    <section id="{{group.anchor}}">
+      <h4>{{group.title}}</h4>
+      <p>{{group.intro}}</p>
+      {% for term in group.terms %}
+      <section>
+        <h5 id="{{term.anchor}}">{{term.name}}</h5>
+        {% if term.description is not none %}
+        <p>{{term.description}}</p>
+        {% endif %}
+        <table class="def propdef">
+        <tbody>
+          <tr><th>Identifier:</th><td><a href="{{term.iri}}">{{term.name}}</a></td></tr>
+          {% if term.types %}
+          <tr><th>Type:</th><td>{% for href, shown in term.types %}<a href="{{href}}">{{shown}}</a>{% if not loop.last %}, {% endif %}{% endfor %}</td></tr>
+          {% endif %}
+          {% if term.label is not none %}
+          <tr><th>Label:</th><td>{{term.label}}</td></tr>
+          {% endif %}
+          {% if term.comment is not none %}
+          <tr><th>Comment:</th><td>{{term.comment}}</td></tr>
+          {% endif %}
+          {% if term.range is not none %}
+          <tr><th>Range:</th><td><a href="{{term.range[0]}}">{{term.range[1]}}</a></td></tr>
+          {% endif %}
+          {% if term.scheme is not none %}
+          <tr><th>In scheme:</th><td><a href="{{term.scheme[0]}}">{{term.scheme[1]}}</a></td></tr>
+          {% endif %}
+          {% if term.members %}
+          <tr><th>Members:</th><td>{% for href, shown, iri in term.members %}<a href="{{href}}" title="{{iri}}">{{shown}}</a>{% if not loop.last %}, {% endif %}{% endfor %}</td></tr>
+          {% endif %}
+          {% if term.facts %}
+          {% for name, value in term.facts %}
+          <tr><th>{{name}}:</th><td>{{value}}</td></tr>
+          {% endfor %}
+          {% endif %}
+        </tbody>
+        </table>
+      </section>
+      {% endfor %}
+    </section>
+{% endmacro %}
 <section>
   <h2>Data Product (DPROD) Model</h2>
   <p>
@@ -870,7 +912,7 @@
     "title": "UK Bonds",
     "description": "UK Bonds is your one-stop-shop for all your bonds!",
     "dataProductOwner": "https://www.linkedin.com/in/tonyseale/",
-    "dataProductLifecycleStatus": "https://ekgf.org/dprod/spec/develop/data/lifecycle-status/Consume",
+    "dataProductLifecycleStatus": "Consume",
     "outputPort": {
       "id": "https://y.com/products/uk-bonds/ports/10-year-api",
       "type": "DataService",
@@ -958,6 +1000,17 @@
   </section>
   {% endfor %}
 
+  <section id="core-vocabulary">
+    <h3>Concept schemes and concepts</h3>
+    <p>
+      The core ontology also ships optional SKOS concept schemes. They are not classes with their own shape, so
+      they are not covered by the sections above. Enterprises may use, extend, or replace them.
+    </p>
+    {% for group in core_vocabulary_groups %}
+{{ vocabulary_group(group) }}
+    {% endfor %}
+  </section>
+
 </section>
 
 
@@ -983,7 +1036,7 @@
       <code>odrl:Offer</code> published by a data provider. A
       <a href="#datacontract"><code>dprod:DataContract</code></a> is an <code>odrl:Agreement</code> that
       records a consumer's acceptance of exactly one offer, through
-      <a href="#acceptsoffer"><code>dprod:acceptsOffer</code></a>, and binds both parties to the rules it
+      <a href="#datacontract-acceptsoffer"><code>dprod:acceptsOffer</code></a>, and binds both parties to the rules it
       states. Like any ODRL agreement it is complete in itself: its rules are authoritative, and the link
       to the offer records lineage.
     </li>
@@ -1004,9 +1057,10 @@
     <li>
       <strong>Authored status and computed state.</strong> A publisher records where an offer or contract is
       in its lifecycle. An evaluator computes, from observable facts, whether each duty is pending, active,
-      fulfilled or violated (<a href="#dutystate"><code>dprod:dutyState</code></a>). The two are recorded
-      with different properties on purpose, even though DPROD's optional concept scheme uses the same four
-      values for both: re-computing a duty's state never changes an authored status.
+      fulfilled or violated (<a href="#dutystate"><code>dprod:dutyState</code></a>). The two use different
+      properties and different concept schemes on purpose: only duty state is computed and has defined
+      transitions, while an offer or contract status is authored from an open taxonomy, and re-computing a
+      duty's state never changes it.
     </li>
     <li>
       <strong>Deterministic evaluation.</strong> The same inputs always produce the same decision. Every
@@ -1066,12 +1120,16 @@
   </p>
   <p>
     The lifecycle of an offer or a contract is recorded with
-    <a href="#offerlifecyclestatus"><code>dprod:offerLifecycleStatus</code></a> and
-    <a href="#contractlifecyclestatus"><code>dprod:contractLifecycleStatus</code></a>. Both are
+    <a href="#dataoffer-offerlifecyclestatus"><code>dprod:offerLifecycleStatus</code></a> and
+    <a href="#datacontract-contractlifecyclestatus"><code>dprod:contractLifecycleStatus</code></a>. Both are
     sub-properties of the core <code>dprod:lifecycleStatus</code> and take any <code>skos:Concept</code>;
-    DPROD ships <code>dprod:DataContractLifecycleStatus</code>, an optional concept scheme with the values
-    <code>dprod:Pending</code>, <code>dprod:Active</code>, <code>dprod:Fulfilled</code> and
-    <code>dprod:Violated</code>, which an enterprise may use, extend or replace.
+    DPROD ships <a href="#datacontractlifecyclestatus"><code>dprod:DataContractLifecycleStatus</code></a>, an
+    optional concept scheme with the values <code>dprod:Draft</code>, <code>dprod:Published</code>,
+    <code>dprod:InForce</code>, <code>dprod:Withdrawn</code>, <code>dprod:Superseded</code> and
+    <code>dprod:Expired</code>, which an enterprise may use, extend or replace. These statuses are authored;
+    no evaluator computes them. The computed duty states <code>dprod:Pending</code>,
+    <code>dprod:Active</code>, <code>dprod:Fulfilled</code> and <code>dprod:Violated</code> belong to a
+    separate scheme, <a href="#dutystatescheme"><code>dprod:DutyStateScheme</code></a>.
   </p>
   <p>
     A DPROD-aware evaluator answers the question "may this agent perform this action on this asset now?"
@@ -1104,7 +1162,7 @@
     "assigner": "ex:tradingDataTeam",
     "assignee": "ex:analyticsTeam",
     "target": "ex:marketPrices",
-    "contractLifecycleStatus": "Active",
+    "contractLifecycleStatus": "InForce",
     "effectiveDate": "2026-01-15T00:00:00Z",
     "expirationDate": "2026-12-31T23:59:59Z",
     "obligation": {
@@ -1130,7 +1188,7 @@
       "profile": "https://ekgf.org/dprod/spec/develop/contracts/profile/",
       "assigner": "ex:tradingDataTeam",
       "target": "ex:marketPrices",
-      "offerLifecycleStatus": "Active",
+      "offerLifecycleStatus": "Published",
       "obligation": {
         "type": "Duty",
         "subjectOfDuty": "ex:tradingDataTeam",
@@ -1152,7 +1210,7 @@
     ODRL terms are written as plain names, in the same way DCAT terms are in a data product description.
     The context knows that an action, an operator or a status names a vocabulary term, so
     <code>"action": "display"</code> denotes <code>odrl:display</code> and
-    <code>"contractLifecycleStatus": "Active"</code> denotes <code>dprod:Active</code>. The offer is shown nested
+    <code>"contractLifecycleStatus": "InForce"</code> denotes <code>dprod:InForce</code>. The offer is shown nested
     inside the contract for readability. In practice a provider publishes the offer once, as its own
     resource, and each contract that accepts it refers to it by identifier.
     A fuller version of this example, with a schema-conformance duty for the provider and a usage-report
@@ -1188,7 +1246,7 @@
     {% endif %}
     {% for prop in cls.properties.values() %}
     <section>
-      <h4 id="{{cls.html_id()}}-{{prop.html_id()}}">{{prop.name}}</h4>
+      <h4 id="{{prop.anchor_id()}}">{{prop.name}}</h4>
       {% if prop.description is not none and prop.description != '' %}
       <p>{{prop.description}}</p>
       {% endif %}
@@ -1254,6 +1312,17 @@
     {% endfor %}
   </section>
 
+  <section id="contract-vocabulary">
+    <h3>Other contract vocabulary</h3>
+    <p>
+      The contracts ontology also defines the terms below. None of them is a class with its own shape or a
+      property on an ODRL class, so they are not covered by the sections above.
+    </p>
+    {% for group in contract_vocabulary_groups %}
+{{ vocabulary_group(group) }}
+    {% endfor %}
+  </section>
+
 </section>
 
 
@@ -1265,7 +1334,7 @@
   </p>
 
   {% for example in examples %}
-  <section>
+  <section id="{{example.slug}}">
     <h3>{{example.name}}</h3>
     <p>{{example.text}}</p>
     {% if example.json is not none and example.json != '' %}
@@ -1289,7 +1358,7 @@
   </p>
 
   {% for example in contract_examples %}
-  <section>
+  <section id="{{example.slug}}">
     <h3>{{example.name}}</h3>
     <p>{{example.text}}</p>
     {% if example.json is not none and example.json != '' %}

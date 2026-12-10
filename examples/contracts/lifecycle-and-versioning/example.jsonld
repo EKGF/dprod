@@ -9,7 +9,7 @@
   "assigner": "ex:dataPlatformTeam",
   "assignee": "ex:analyticsTeam",
   "target": "ex:customerData",
-  "contractLifecycleStatus": "Active",
+  "contractLifecycleStatus": "InForce",
   "effectiveDate": "2026-02-01T00:00:00Z",
   "expirationDate": "2026-12-31T23:59:59Z",
   "acceptsOffer": {
@@ -18,12 +18,17 @@
     "profile": "https://ekgf.org/dprod/spec/develop/contracts/profile/",
     "assigner": "ex:dataPlatformTeam",
     "target": "ex:customerData",
-    "offerLifecycleStatus": "Active",
+    "offerLifecycleStatus": "Published",
     "effectiveDate": "2026-01-01T00:00:00Z",
     "obligation": {
       "type": "Duty",
       "subjectOfDuty": "ex:dataPlatformTeam",
-      "action": "ex:deliver",
+      "action": {
+        "id": "ex:deliver",
+        "type": "Action",
+        "label": "deliver",
+        "includedIn": "odrl:distribute"
+      },
       "schedule": {
         "id": "ex:dailyAt0700",
         "type": "Schedule",
@@ -38,7 +43,7 @@
       "profile": "https://ekgf.org/dprod/spec/develop/contracts/profile/",
       "assigner": "ex:dataPlatformTeam",
       "target": "ex:customerData",
-      "offerLifecycleStatus": "Fulfilled",
+      "offerLifecycleStatus": "Superseded",
       "expirationDate": "2025-12-31T23:59:59Z",
       "permission": { "type": "Permission", "action": "use" }
     }

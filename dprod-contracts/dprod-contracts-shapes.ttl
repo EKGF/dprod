@@ -43,10 +43,10 @@ dprod-contracts-shapes:
 .
 
 
-############################# Reusable Property Groups #########################
+############################# Reusable Property Shapes #########################
 
 
-dprod-contracts-shapes:OfferLifecycleStatusPropertyGroup
+dprod-contracts-shapes:OfferLifecycleStatusPropertyShape
   a sh:PropertyShape ;
   sh:name "offer lifecycle status" ;
   sh:description "Optional authored lifecycle status for a DataOffer. The value must be a skos:Concept; DPROD's scheme is optional and profiles may use an enterprise taxonomy."@en ;
@@ -57,7 +57,7 @@ dprod-contracts-shapes:OfferLifecycleStatusPropertyGroup
   sh:message "offerLifecycleStatus, if present, must be a single skos:Concept value." ;
 .
 
-dprod-contracts-shapes:ContractLifecycleStatusPropertyGroup
+dprod-contracts-shapes:ContractLifecycleStatusPropertyShape
   a sh:PropertyShape ;
   sh:name "contract lifecycle status" ;
   sh:description "Optional authored lifecycle status for a DataContract. The value must be a skos:Concept; DPROD's scheme is optional and profiles may use an enterprise taxonomy."@en ;
@@ -68,10 +68,10 @@ dprod-contracts-shapes:ContractLifecycleStatusPropertyGroup
   sh:message "contractLifecycleStatus, if present, must be a single skos:Concept value." ;
 .
 
-dprod-contracts-shapes:DutyStatePropertyGroup
+dprod-contracts-shapes:DutyStatePropertyShape
   a sh:PropertyShape ;
   sh:name "duty state" ;
-  sh:description "Optional evaluated state for a Duty. Value must be a skos:Concept; the four DPROD-defined concepts (Pending, Active, Fulfilled, Violated) are the canonical vocabulary that the standard evaluation algorithm transitions between."@en ;
+  sh:description "Optional evaluated state for a Duty. Value must be a skos:Concept; the four concepts of dprod:DutyStateScheme (Pending, Active, Fulfilled, Violated) are the vocabulary the standard evaluation algorithm transitions between. The value records evaluator output and is never authored in a contract."@en ;
   sh:path dprod:dutyState ;
   sh:maxCount 1 ;
   sh:nodeKind sh:IRI ;
@@ -79,7 +79,7 @@ dprod-contracts-shapes:DutyStatePropertyGroup
   sh:message "dutyState, if present, must be a single skos:Concept value." ;
 .
 
-dprod-contracts-shapes:ProfilePropertyGroup
+dprod-contracts-shapes:ProfilePropertyShape
   a sh:PropertyShape ;
   sh:name "profile" ;
   sh:description "The ODRL profile IRI a policy must declare to be recognised as DPROD. Reused by Set, Offer, Agreement, DataOffer, and DataContract shapes."@en ;
@@ -127,7 +127,7 @@ dprod-contracts-shapes:SetShape
   dct:description "Validates an odrl:Set policy as a DPROD policy: it must declare the DPROD contracts profile and contain at least one permission, prohibition or obligation. A policy-level odrl:target is allowed and is inherited by the policy's rules."@en ;
   sh:targetClass odrl:Set ;
   sh:name "Set Shape" ;
-  sh:property dprod-contracts-shapes:ProfilePropertyGroup ;
+  sh:property dprod-contracts-shapes:ProfilePropertyShape ;
   sh:node dprod-contracts-shapes:NonEmptyClausesConstraint ;
   sh:property [
     sh:path odrl:target ;
@@ -142,7 +142,7 @@ dprod-contracts-shapes:OfferShape
   dct:description "Validates an odrl:Offer policy as a DPROD policy: it must declare the DPROD contracts profile, contain at least one permission, prohibition or obligation, and name exactly one odrl:assigner, the party making the offer."@en ;
   sh:targetClass odrl:Offer ;
   sh:name "Offer Shape" ;
-  sh:property dprod-contracts-shapes:ProfilePropertyGroup ;
+  sh:property dprod-contracts-shapes:ProfilePropertyShape ;
   sh:node dprod-contracts-shapes:NonEmptyClausesConstraint ;
   sh:property [
     sh:path odrl:assigner ;
@@ -159,7 +159,7 @@ dprod-contracts-shapes:AgreementShape
   dct:description "Validates an odrl:Agreement policy as a DPROD policy: it must declare the DPROD contracts profile, contain at least one permission, prohibition or obligation, and name exactly one odrl:assigner and exactly one odrl:assignee."@en ;
   sh:targetClass odrl:Agreement ;
   sh:name "Agreement Shape" ;
-  sh:property dprod-contracts-shapes:ProfilePropertyGroup ;
+  sh:property dprod-contracts-shapes:ProfilePropertyShape ;
   sh:node dprod-contracts-shapes:NonEmptyClausesConstraint ;
   sh:property [
     sh:path odrl:assigner ;
@@ -270,7 +270,7 @@ dprod-contracts-shapes:DutyShape
     sh:class odrl:Party ;
     sh:message "Duty object must be a single odrl:Party."
   ] ;
-  sh:property dprod-contracts-shapes:DutyStatePropertyGroup ;
+  sh:property dprod-contracts-shapes:DutyStatePropertyShape ;
 .
 
 # A refined action (ODRL 2.2 §2.5.4) is a node whose rdf:value names the
@@ -541,7 +541,7 @@ dprod-contracts-shapes:DataOfferShape
   dct:description "Validates a dprod:DataOffer: it must declare the DPROD contracts profile, contain at least one permission, prohibition or obligation, and name exactly one odrl:assigner, the data provider. It may carry one dprod:offerLifecycleStatus and single xsd:dateTime values for dprod:effectiveDate and dprod:expirationDate."@en ;
   sh:targetClass dprod:DataOffer ;
   sh:name "Data Offer Shape" ;
-  sh:property dprod-contracts-shapes:ProfilePropertyGroup ;
+  sh:property dprod-contracts-shapes:ProfilePropertyShape ;
   sh:node dprod-contracts-shapes:NonEmptyClausesConstraint ;
   sh:property [
     sh:path odrl:assigner ;
@@ -549,7 +549,7 @@ dprod-contracts-shapes:DataOfferShape
     sh:maxCount 1 ;
     sh:message "DataOffer must have exactly one assigner."
   ] ;
-  sh:property dprod-contracts-shapes:OfferLifecycleStatusPropertyGroup ;
+  sh:property dprod-contracts-shapes:OfferLifecycleStatusPropertyShape ;
   sh:property [
     sh:path dprod:effectiveDate ;
     sh:maxCount 1 ;
@@ -571,7 +571,7 @@ dprod-contracts-shapes:DataContractShape
   dct:description "Validates a dprod:DataContract: it must declare the DPROD contracts profile, contain at least one permission, prohibition or obligation, name exactly one odrl:assigner (the data provider) and one odrl:assignee (the data consumer), and accept exactly one dprod:DataOffer through dprod:acceptsOffer. It may carry one dprod:contractLifecycleStatus and single xsd:dateTime values for dprod:effectiveDate and dprod:expirationDate."@en ;
   sh:targetClass dprod:DataContract ;
   sh:name "Data Contract Shape" ;
-  sh:property dprod-contracts-shapes:ProfilePropertyGroup ;
+  sh:property dprod-contracts-shapes:ProfilePropertyShape ;
   sh:node dprod-contracts-shapes:NonEmptyClausesConstraint ;
   sh:property [
     sh:path odrl:assigner ;
@@ -592,7 +592,7 @@ dprod-contracts-shapes:DataContractShape
     sh:class dprod:DataOffer ;
     sh:message "DataContract must reference exactly one DataOffer."
   ] ;
-  sh:property dprod-contracts-shapes:ContractLifecycleStatusPropertyGroup ;
+  sh:property dprod-contracts-shapes:ContractLifecycleStatusPropertyShape ;
   sh:property [
     sh:path dprod:effectiveDate ;
     sh:maxCount 1 ;

@@ -1,20 +1,30 @@
 # =============================================================================
 # DPROD Contracts Baseline Test Data
 # =============================================================================
-# Comprehensive test dataset: 5 organizations, 8+ assets, 8 DataOffers,
-# 2 DataContracts, 6+ Duty instances with lifecycle state tracking.
+# Comprehensive test dataset: 6 parties, 8+ assets, 9 DataOffers,
+# 2 DataContracts, and evaluated duty instances kept outside the contracts.
 #
 # Covers all DPROD contract patterns:
 #   - Recurring delivery with deadline
 #   - Schema conformance
-#   - Quality SLA (conformTo + constraint)
-#   - Change notification, with the notice period as an agreed term
+#   - Quality SLA (conformTo + refinement)
+#   - Change notification, with the notice period as an ex:noticeGiven
+#     refinement of the notify action
 #   - Consumer reporting duty
 #   - Display / non-display / derivation permissions
 #   - Purpose, classification, environment constraints
-#   - Asset hierarchy (partOf) and party hierarchy (memberOf)
-#   - Contract versioning (prov:wasRevisionOf)
-#   - DataContract with bilateral duties
+#   - Retention as a delete duty constrained by ex:retentionAge
+#   - Asset hierarchy and party hierarchy (odrl:partOf)
+#   - Offer versioning (prov:wasRevisionOf)
+#   - DataContracts with bilateral duties
+#   - Duty instances with evaluator-computed state, which are not part of
+#     any contract: each records the contract duty rule it instantiates
+#     with prov:wasDerivedFrom
+#
+# The offers and contracts that also appear as JSON-LD examples in
+# examples/contracts/ (ex:customerApiV2, ex:marketDataFeed,
+# ex:tradingMarketData2026, ex:analyticsCustomerData2026, ex:riskMetricsOffer,
+# ex:marketDataBundle) state the same rules here as there.
 # =============================================================================
 
 @prefix odrl:     <http://www.w3.org/ns/odrl/2/> .
@@ -30,27 +40,22 @@
 
 ############################# Reusable Schedules #############################
 
-ex:daily-0700-london a dprod:Schedule ;
+ex:dailyAt0700 a dprod:Schedule ;
     rdfs:label "Daily at 07:00 Europe/London" ;
     dct:conformsTo dprod:Rfc5545ScheduleFormat ;
     dprod:scheduleExpression "DTSTART;TZID=Europe/London:20260101T070000\nRRULE:FREQ=DAILY" .
 
-ex:every-minute-london a dprod:Schedule ;
-    rdfs:label "Every minute in Europe/London" ;
-    dct:conformsTo dprod:Rfc5545ScheduleFormat ;
-    dprod:scheduleExpression "DTSTART;TZID=Europe/London:20260101T000000\nRRULE:FREQ=MINUTELY;INTERVAL=1" .
-
-ex:every-15-minutes-london a dprod:Schedule ;
+ex:every15Minutes a dprod:Schedule ;
     rdfs:label "Every 15 minutes in Europe/London" ;
     dct:conformsTo dprod:Rfc5545ScheduleFormat ;
     dprod:scheduleExpression "DTSTART;TZID=Europe/London:20260101T000000\nRRULE:FREQ=MINUTELY;INTERVAL=15" .
 
-ex:monthly-day-1-london a dprod:Schedule ;
+ex:monthlyOnThe1st a dprod:Schedule ;
     rdfs:label "Monthly on day 1 in Europe/London" ;
     dct:conformsTo dprod:Rfc5545ScheduleFormat ;
     dprod:scheduleExpression "DTSTART;TZID=Europe/London:20260101T000000\nRRULE:FREQ=MONTHLY;BYMONTHDAY=1" .
 
-ex:monthly-day-15-london a dprod:Schedule ;
+ex:monthlyOnThe15th a dprod:Schedule ;
     rdfs:label "Monthly on day 15 in Europe/London" ;
     dct:conformsTo dprod:Rfc5545ScheduleFormat ;
     dprod:scheduleExpression "DTSTART;TZID=Europe/London:20260115T000000\nRRULE:FREQ=MONTHLY;BYMONTHDAY=15" .
@@ -61,17 +66,13 @@ ex:monthly-day-15-london a dprod:Schedule ;
 
 ex:scheme
   a skos:ConceptScheme ;
-  rdfs:label "DPROD vocabulary" ;
-  dct:description "Concept scheme for the DPROD vocabulary."@en ;
-.
-
-# --- Purpose operand ---
-odrl:purpose
-  dprod:operandSource dprod:requestSource ;
-  dprod:operandProperty odrl:purpose ;
+  rdfs:label "Example concept scheme" ;
+  dct:description "Concept scheme for the example values used in this file."@en ;
 .
 
 # --- Actions ---
+# ODRL requires every action outside the ODRL vocabulary to be declared as an
+# odrl:Action included in an ODRL action.
 ex:deliver
   a odrl:Action, skos:Concept ;
   rdfs:isDefinedBy ex: ;
@@ -85,6 +86,7 @@ ex:conformTo
   rdfs:isDefinedBy ex: ;
   rdfs:label "conform to" ;
   dct:description "Conform to a schema or specification."@en ;
+  odrl:includedIn odrl:use ;
 .
 
 ex:nonDisplay
@@ -95,19 +97,12 @@ ex:nonDisplay
   odrl:includedIn odrl:use ;
 .
 
-ex:report
+ex:reportUsage
   a odrl:Action, skos:Concept ;
   rdfs:isDefinedBy ex: ;
-  rdfs:label "report" ;
+  rdfs:label "report usage" ;
   dct:description "Submit usage reports."@en ;
   odrl:includedIn odrl:inform ;
-.
-
-ex:noticePeriod
-  a rdf:Property ;
-  rdfs:isDefinedBy ex: ;
-  rdfs:label "notice period" ;
-  dct:description "Agreed notice period before the change a notification announces. Recorded for the parties; DPROD does not evaluate it."@en ;
 .
 
 ex:notify
@@ -135,6 +130,33 @@ ex:export
 .
 
 # --- Operands ---
+ex:requestPurpose
+  a odrl:LeftOperand, skos:Concept ;
+  rdfs:isDefinedBy ex: ;
+  rdfs:label "request purpose" ;
+  dct:description "The purpose the requester states, as odrl:purpose on the request."@en ;
+  dprod:operandSource dprod:requestSource ;
+  dprod:operandProperty odrl:purpose ;
+.
+
+ex:retentionAge
+  a odrl:LeftOperand, skos:Concept ;
+  rdfs:isDefinedBy ex: ;
+  rdfs:label "retention age" ;
+  dct:description "How long the data has been kept, as recorded in the state snapshot."@en ;
+  dprod:operandSource dprod:stateSource ;
+  dprod:operandProperty ex:retentionAge ;
+.
+
+ex:noticeGiven
+  a odrl:LeftOperand, skos:Concept ;
+  rdfs:isDefinedBy ex: ;
+  rdfs:label "notice given" ;
+  dct:description "How far ahead of the change it announces a notification was given, as recorded in the state snapshot."@en ;
+  dprod:operandSource dprod:stateSource ;
+  dprod:operandProperty ex:noticeGiven ;
+.
+
 ex:derivationType
   a odrl:LeftOperand, skos:Concept ;
   rdfs:isDefinedBy ex: ;
@@ -142,15 +164,6 @@ ex:derivationType
   dct:description "Type of derivation being performed."@en ;
   dprod:operandSource dprod:requestSource ;
   dprod:operandProperty ex:derivationType ;
-.
-
-ex:recipientType
-  a odrl:LeftOperand, skos:Concept ;
-  rdfs:isDefinedBy ex: ;
-  rdfs:label "recipient type" ;
-  dct:description "Type of data recipient."@en ;
-  dprod:operandSource dprod:requestSource ;
-  dprod:operandProperty ex:recipientType ;
 .
 
 ex:processingMode
@@ -171,36 +184,12 @@ ex:timeliness
   dprod:operandProperty ex:timeliness ;
 .
 
-ex:retentionPeriod
-  a odrl:LeftOperand, skos:Concept ;
-  rdfs:isDefinedBy ex: ;
-  rdfs:label "retention period" ;
-  dct:description "How long the data has been retained."@en ;
-  dprod:operandSource dprod:stateSource ;
-  dprod:operandProperty ex:retentionPeriod ;
-.
-
-ex:environment
-  a odrl:LeftOperand, skos:Concept ;
-  rdfs:isDefinedBy ex: ;
-  rdfs:label "environment" ;
-  dct:description "Execution environment."@en ;
-  dprod:operandSource dprod:requestSource ;
-  dprod:operandProperty ex:environment ;
-.
-
 # --- Concept values ---
 ex:nonSubstitutive
   a skos:Concept ;
   skos:inScheme ex:scheme ;
   rdfs:label "non-substitutive" ;
   dct:description "Derived data cannot substitute for original."@en ;
-.
-
-ex:internal
-  a skos:Concept ;
-  skos:inScheme ex:scheme ;
-  rdfs:label "internal" ;
 .
 
 ex:modelTraining
@@ -214,12 +203,6 @@ ex:realtime
   skos:inScheme ex:scheme ;
   rdfs:label "real-time" ;
   dct:description "Data with minimal latency (sub-second)."@en ;
-.
-
-ex:production
-  a skos:Concept ;
-  skos:inScheme ex:scheme ;
-  rdfs:label "production" ;
 .
 
 ex:operations
@@ -237,126 +220,176 @@ ex:compliance
 .
 
 
-############################# Organizations (5 parties) #########################
+############################# Parties #########################
 
-<https://example.org/agents/data-platform> a odrl:Party ;
+ex:dataPlatformTeam a odrl:Party ;
     rdfs:label "Data Platform Team" .
 
-<https://example.org/agents/trading-data> a odrl:Party ;
-    rdfs:label "Trading Data Team" ;
-    odrl:partOf <https://example.org/agents/trading-division> .
-
-<https://example.org/agents/trading-division> a odrl:PartyCollection ;
+ex:tradingDivision a odrl:PartyCollection ;
     rdfs:label "Trading Division" .
 
-<https://example.org/agents/analytics> a odrl:Party ;
-    rdfs:label "Analytics Team" ;
-    odrl:partOf <https://example.org/agents/trading-division> .
+ex:tradingDataTeam a odrl:Party ;
+    rdfs:label "Trading Data Team" ;
+    odrl:partOf ex:tradingDivision .
 
-<https://example.org/agents/finance> a odrl:Party ;
+ex:analyticsTeam a odrl:Party ;
+    rdfs:label "Analytics Team" ;
+    odrl:partOf ex:tradingDivision .
+
+ex:financeTeam a odrl:Party ;
     rdfs:label "Finance Team" .
 
-<https://example.org/agents/hr> a odrl:Party ;
+ex:hrTeam a odrl:Party ;
     rdfs:label "HR Team" .
 
 
 ############################# Assets (with hierarchy) #########################
 
-<https://example.org/assets/market-data-lake> a odrl:AssetCollection ;
+ex:marketDataLake a odrl:AssetCollection ;
     rdfs:label "Market Data Lake" .
 
-<https://example.org/assets/market-prices> a odrl:Asset ;
+ex:marketPrices a odrl:Asset ;
     rdfs:label "Market Price Data" ;
-    odrl:partOf <https://example.org/assets/market-data-lake> .
+    odrl:partOf ex:marketDataLake .
 
-<https://example.org/assets/customer-data> a odrl:Asset ;
+ex:customerData a odrl:Asset ;
     rdfs:label "Customer Data" .
 
-<https://example.org/assets/reference-data> a odrl:AssetCollection ;
+ex:referenceData a odrl:AssetCollection ;
     rdfs:label "Reference Data" .
 
-<https://example.org/assets/country-codes> a odrl:Asset ;
+ex:countryCodes a odrl:Asset ;
     rdfs:label "Country Reference Table" ;
-    odrl:partOf <https://example.org/assets/reference-data> .
+    odrl:partOf ex:referenceData .
 
-<https://example.org/assets/transaction-files> a odrl:Asset ;
+ex:transactionFiles a odrl:Asset ;
     rdfs:label "Transaction Files" .
 
-<https://example.org/assets/employee-directory> a odrl:Asset ;
+ex:employeeDirectory a odrl:Asset ;
     rdfs:label "Employee Directory" .
 
-<https://example.org/assets/risk-metrics> a odrl:Asset ;
+ex:riskMetrics a odrl:Asset ;
     rdfs:label "Risk Metrics" .
 
-<https://example.org/assets/audit-logs> a odrl:Asset ;
+ex:auditLogs a odrl:Asset ;
     rdfs:label "Audit Log Archive" .
 
-<https://example.org/assets/multi-asset-bundle> a odrl:Asset ;
-    rdfs:label "Multi-Asset Data Bundle" .
+ex:marketDataBundleAsset a odrl:Asset ;
+    rdfs:label "Market Data Bundle" .
 
 # Ancillary assets (targets for duties)
-<https://example.org/assets/customer-api-schema> a odrl:Asset ;
-    rdfs:label "Customer API Schema v2" .
-
-<https://example.org/assets/market-data-schema> a odrl:Asset ;
+ex:marketDataSchema a odrl:Asset ;
     rdfs:label "Market Data Schema" .
 
-<https://example.org/assets/risk-metrics-schema> a odrl:Asset ;
+ex:riskMetricsSchema a odrl:Asset ;
     rdfs:label "Risk Metrics Schema" .
 
-<https://example.org/assets/schema-changes> a odrl:Asset ;
+ex:schemaChanges a odrl:Asset ;
     rdfs:label "Schema Change Notifications" .
 
-<https://example.org/assets/usage-stats> a odrl:Asset ;
-    rdfs:label "Usage Statistics" .
-
-<https://example.org/assets/monthly-report> a odrl:Asset ;
+ex:monthlyReport a odrl:Asset ;
     rdfs:label "Monthly Transaction Report" .
 
 
-############################# Contract 1: Customer API v2 #########################
-# Daily delivery + schedule + deadline + schema
+############################# Offer 1: Customer API v1 and v2 #########################
+# Version chain; same rules as examples/contracts/lifecycle-and-versioning.
 
-<https://example.org/offers/customer-api-v1> a dprod:DataOffer ;
-    rdfs:label "Customer API v1 (retired)" ;
+ex:customerApiV1 a dprod:DataOffer ;
+    rdfs:label "Customer API v1 (superseded)" ;
     odrl:profile <https://ekgf.org/dprod/spec/develop/contracts/profile/> ;
-    odrl:assigner <https://example.org/agents/data-platform> ;
-    odrl:target <https://example.org/assets/customer-data> ;
-    dprod:offerLifecycleStatus dprod:Fulfilled ;
+    odrl:assigner ex:dataPlatformTeam ;
+    odrl:target ex:customerData ;
+    dprod:offerLifecycleStatus dprod:Superseded ;
+    dprod:expirationDate "2025-12-31T23:59:59Z"^^xsd:dateTime ;
     odrl:permission [
         a odrl:Permission ;
         odrl:action odrl:use
     ] .
 
-<https://example.org/offers/customer-api-v2> a dprod:DataOffer ;
+ex:customerApiV2 a dprod:DataOffer ;
     rdfs:label "Customer API v2" ;
     odrl:profile <https://ekgf.org/dprod/spec/develop/contracts/profile/> ;
-    odrl:assigner <https://example.org/agents/data-platform> ;
-    odrl:target <https://example.org/assets/customer-data> ;
-    dprod:offerLifecycleStatus dprod:Active ;
+    odrl:assigner ex:dataPlatformTeam ;
+    odrl:target ex:customerData ;
+    dprod:offerLifecycleStatus dprod:Published ;
     dprod:effectiveDate "2026-01-01T00:00:00Z"^^xsd:dateTime ;
-    prov:wasRevisionOf <https://example.org/offers/customer-api-v1> ;
+    prov:wasRevisionOf ex:customerApiV1 ;
 
     odrl:obligation [
         a odrl:Duty ;
-        rdfs:label "Daily customer data delivery" ;
-        dprod:subjectOfDuty <https://example.org/agents/data-platform> ;
+        dprod:subjectOfDuty ex:dataPlatformTeam ;
         odrl:action ex:deliver ;
-        dprod:schedule ex:daily-0700-london ;
+        dprod:schedule ex:dailyAt0700 ;
         dprod:deadline "PT30M"^^xsd:duration
+    ] .
+
+
+############################# Offer 2: Market Data Feed #########################
+# Same rules as examples/contracts/data-offer-and-contract.
+
+ex:marketDataFeed a dprod:DataOffer ;
+    rdfs:label "Market Data Feed" ;
+    odrl:profile <https://ekgf.org/dprod/spec/develop/contracts/profile/> ;
+    odrl:assigner ex:dataPlatformTeam ;
+    odrl:target ex:marketPrices ;
+    dprod:offerLifecycleStatus dprod:Published ;
+
+    odrl:obligation [
+        a odrl:Duty ;
+        dprod:subjectOfDuty ex:dataPlatformTeam ;
+        odrl:action ex:deliver ;
+        dprod:schedule ex:every15Minutes ;
+        dprod:deadline "PT5M"^^xsd:duration
     ] ;
 
     odrl:obligation [
         a odrl:Duty ;
-        rdfs:label "Schema conformance" ;
-        dprod:subjectOfDuty <https://example.org/agents/data-platform> ;
+        dprod:subjectOfDuty ex:dataPlatformTeam ;
         odrl:action ex:conformTo ;
-        odrl:target <https://example.org/assets/customer-api-schema>
+        odrl:target ex:marketDataSchema
+    ] ;
+
+    odrl:obligation [
+        a odrl:Duty ;
+        odrl:action ex:reportUsage ;
+        dprod:schedule ex:monthlyOnThe1st ;
+        dprod:deadline "P5D"^^xsd:duration
     ] ;
 
     odrl:permission [
         a odrl:Permission ;
+        odrl:action odrl:display
+    ] ;
+
+    odrl:permission [
+        a odrl:Permission ;
+        odrl:action odrl:derive
+    ] ;
+
+    odrl:prohibition [
+        a odrl:Prohibition ;
+        odrl:action odrl:distribute
+    ] .
+
+
+############################# Offer 3: Country Reference Data #########################
+# Read-only, no schedule; derivation only if non-substitutive
+
+ex:countryReferenceOffer a dprod:DataOffer ;
+    rdfs:label "Country Reference Data" ;
+    odrl:profile <https://ekgf.org/dprod/spec/develop/contracts/profile/> ;
+    odrl:assigner ex:dataPlatformTeam ;
+    odrl:target ex:countryCodes ;
+    dprod:offerLifecycleStatus dprod:Published ;
+
+    odrl:permission [
+        a odrl:Permission ;
         odrl:action odrl:read
+    ] ;
+
+    odrl:permission [
+        a odrl:Permission ;
+        odrl:action ex:query
     ] ;
 
     odrl:permission [
@@ -370,115 +403,29 @@ ex:compliance
         ]
     ] ;
 
-    odrl:obligation [
-        a odrl:Duty ;
-        odrl:action ex:report ;
-        odrl:target <https://example.org/assets/usage-stats> ;
-        dprod:deadline "P30D"^^xsd:duration
-    ] ;
-
-    odrl:prohibition [
-        a odrl:Prohibition ;
-        odrl:action odrl:distribute
-    ] .
-
-
-############################# Contract 2: Market Data Feed #########################
-# High-frequency, display + nonDisplay
-
-<https://example.org/offers/market-data-feed> a dprod:DataOffer ;
-    rdfs:label "Market Data Feed" ;
-    odrl:profile <https://ekgf.org/dprod/spec/develop/contracts/profile/> ;
-    odrl:assigner <https://example.org/agents/trading-data> ;
-    odrl:target <https://example.org/assets/market-prices> ;
-    dprod:offerLifecycleStatus dprod:Active ;
-    dprod:effectiveDate "2026-01-01T00:00:00Z"^^xsd:dateTime ;
-    dprod:expirationDate "2026-12-31T23:59:59Z"^^xsd:dateTime ;
-
-    odrl:obligation [
-        a odrl:Duty ;
-        rdfs:label "15-minute market data delivery" ;
-        dprod:subjectOfDuty <https://example.org/agents/trading-data> ;
-        odrl:action ex:deliver ;
-        dprod:schedule ex:every-15-minutes-london ;
-        dprod:deadline "PT5M"^^xsd:duration
-    ] ;
-
-    odrl:obligation [
-        a odrl:Duty ;
-        rdfs:label "Market data schema conformance" ;
-        dprod:subjectOfDuty <https://example.org/agents/trading-data> ;
-        odrl:action ex:conformTo ;
-        odrl:target <https://example.org/assets/market-data-schema>
-    ] ;
-
-    odrl:permission [
-        a odrl:Permission ;
-        rdfs:label "Display access" ;
-        odrl:action odrl:display
-    ] ;
-
-    odrl:permission [
-        a odrl:Permission ;
-        rdfs:label "Non-display use" ;
-        odrl:action ex:nonDisplay ;
-        odrl:constraint [
-            a odrl:Constraint ;
-            odrl:leftOperand ex:recipientType ;
-            odrl:operator odrl:eq ;
-            odrl:rightOperand ex:internal
-        ]
-    ] ;
-
-    odrl:prohibition [
-        a odrl:Prohibition ;
-        odrl:action odrl:distribute
-    ] .
-
-
-############################# Contract 3: Country Reference SQL #########################
-# Simple read-only, no schedule
-
-<https://example.org/offers/country-ref> a dprod:DataOffer ;
-    rdfs:label "Country Reference Data" ;
-    odrl:profile <https://ekgf.org/dprod/spec/develop/contracts/profile/> ;
-    odrl:assigner <https://example.org/agents/data-platform> ;
-    odrl:target <https://example.org/assets/country-codes> ;
-    dprod:offerLifecycleStatus dprod:Active ;
-
-    odrl:permission [
-        a odrl:Permission ;
-        odrl:action odrl:read
-    ] ;
-
-    odrl:permission [
-        a odrl:Permission ;
-        odrl:action ex:query
-    ] ;
-
     odrl:prohibition [
         a odrl:Prohibition ;
         odrl:action odrl:modify
     ] .
 
 
-############################# Contract 4: Transaction Files #########################
+############################# Offer 4: Transaction Files #########################
 # Monthly delivery, consumer reporting
 
-<https://example.org/offers/transaction-files> a dprod:DataOffer ;
+ex:transactionFilesOffer a dprod:DataOffer ;
     rdfs:label "Transaction Files" ;
     odrl:profile <https://ekgf.org/dprod/spec/develop/contracts/profile/> ;
-    odrl:assigner <https://example.org/agents/finance> ;
-    odrl:target <https://example.org/assets/transaction-files> ;
-    dprod:offerLifecycleStatus dprod:Active ;
+    odrl:assigner ex:financeTeam ;
+    odrl:target ex:transactionFiles ;
+    dprod:offerLifecycleStatus dprod:Published ;
     dprod:effectiveDate "2026-01-01T00:00:00Z"^^xsd:dateTime ;
 
     odrl:obligation [
         a odrl:Duty ;
         rdfs:label "Monthly transaction file delivery" ;
-        dprod:subjectOfDuty <https://example.org/agents/finance> ;
+        dprod:subjectOfDuty ex:financeTeam ;
         odrl:action ex:deliver ;
-        dprod:schedule ex:monthly-day-1-london ;
+        dprod:schedule ex:monthlyOnThe1st ;
         dprod:deadline "P3D"^^xsd:duration
     ] ;
 
@@ -490,9 +437,9 @@ ex:compliance
     odrl:obligation [
         a odrl:Duty ;
         rdfs:label "Monthly reconciliation report" ;
-        odrl:action ex:report ;
-        odrl:target <https://example.org/assets/monthly-report> ;
-        dprod:schedule ex:monthly-day-15-london ;
+        odrl:action ex:reportUsage ;
+        odrl:target ex:monthlyReport ;
+        dprod:schedule ex:monthlyOnThe15th ;
         dprod:deadline "P5D"^^xsd:duration
     ] ;
 
@@ -502,23 +449,30 @@ ex:compliance
     ] .
 
 
-############################# Contract 5: Employee Directory #########################
-# Change notification, prohibition on distribute
+############################# Offer 5: Employee Directory #########################
+# Change notification with 90 days' notice, prohibition on distribute
 
-<https://example.org/offers/employee-directory> a dprod:DataOffer ;
+ex:employeeDirectoryOffer a dprod:DataOffer ;
     rdfs:label "Employee Directory" ;
     odrl:profile <https://ekgf.org/dprod/spec/develop/contracts/profile/> ;
-    odrl:assigner <https://example.org/agents/hr> ;
-    odrl:target <https://example.org/assets/employee-directory> ;
-    dprod:offerLifecycleStatus dprod:Active ;
+    odrl:assigner ex:hrTeam ;
+    odrl:target ex:employeeDirectory ;
+    dprod:offerLifecycleStatus dprod:Published ;
 
     odrl:obligation [
         a odrl:Duty ;
-        rdfs:label "Schema change notification" ;
-        dprod:subjectOfDuty <https://example.org/agents/hr> ;
-        odrl:action ex:notify ;
-        odrl:target <https://example.org/assets/schema-changes> ;
-        ex:noticePeriod "P90D"^^xsd:duration
+        rdfs:label "Schema change notification, at least 90 days before the change" ;
+        dprod:subjectOfDuty ex:hrTeam ;
+        odrl:action [
+            rdf:value ex:notify ;
+            odrl:refinement [
+                a odrl:Constraint ;
+                odrl:leftOperand ex:noticeGiven ;
+                odrl:operator odrl:gteq ;
+                odrl:rightOperand "P90D"^^xsd:duration
+            ]
+        ] ;
+        odrl:target ex:schemaChanges
     ] ;
 
     odrl:permission [
@@ -526,7 +480,7 @@ ex:compliance
         odrl:action odrl:read ;
         odrl:constraint [
             a odrl:Constraint ;
-            odrl:leftOperand odrl:purpose ;
+            odrl:leftOperand ex:requestPurpose ;
             odrl:operator odrl:eq ;
             odrl:rightOperand ex:operations
         ]
@@ -549,29 +503,54 @@ ex:compliance
     ] .
 
 
-############################# Contract 6: Risk Metrics #########################
-# Quality SLA via conformTo + constraint
+############################# Offer 6: Risk Metrics #########################
+# The four provider-duty patterns; same rules as
+# examples/contracts/provider-duties.
 
-<https://example.org/offers/risk-metrics> a dprod:DataOffer ;
+ex:riskMetricsOffer a dprod:DataOffer ;
     rdfs:label "Risk Metrics" ;
     odrl:profile <https://ekgf.org/dprod/spec/develop/contracts/profile/> ;
-    odrl:assigner <https://example.org/agents/data-platform> ;
-    odrl:target <https://example.org/assets/risk-metrics> ;
-    dprod:offerLifecycleStatus dprod:Active ;
+    odrl:assigner ex:dataPlatformTeam ;
+    odrl:target ex:riskMetrics ;
+    dprod:offerLifecycleStatus dprod:Published ;
 
     odrl:obligation [
         a odrl:Duty ;
-        rdfs:label "Real-time risk metrics delivery" ;
-        dprod:subjectOfDuty <https://example.org/agents/data-platform> ;
+        rdfs:label "Delivery: every day at 07:00, within 30 minutes" ;
+        dprod:subjectOfDuty ex:dataPlatformTeam ;
         odrl:action ex:deliver ;
-        dprod:schedule ex:every-minute-london ;
-        dprod:deadline "PT30S"^^xsd:duration
+        dprod:schedule ex:dailyAt0700 ;
+        dprod:deadline "PT30M"^^xsd:duration
     ] ;
 
     odrl:obligation [
         a odrl:Duty ;
-        rdfs:label "Quality SLA: real-time conformance" ;
-        dprod:subjectOfDuty <https://example.org/agents/data-platform> ;
+        rdfs:label "Schema conformance" ;
+        dprod:subjectOfDuty ex:dataPlatformTeam ;
+        odrl:action ex:conformTo ;
+        odrl:target ex:riskMetricsSchema
+    ] ;
+
+    odrl:obligation [
+        a odrl:Duty ;
+        rdfs:label "Change notification, at least 14 days before the change" ;
+        dprod:subjectOfDuty ex:dataPlatformTeam ;
+        odrl:action [
+            rdf:value ex:notify ;
+            odrl:refinement [
+                a odrl:Constraint ;
+                odrl:leftOperand ex:noticeGiven ;
+                odrl:operator odrl:gteq ;
+                odrl:rightOperand "P14D"^^xsd:duration
+            ]
+        ] ;
+        odrl:target ex:schemaChanges
+    ] ;
+
+    odrl:obligation [
+        a odrl:Duty ;
+        rdfs:label "Quality: data must be real-time" ;
+        dprod:subjectOfDuty ex:dataPlatformTeam ;
         odrl:action [
             rdf:value ex:conformTo ;
             odrl:refinement [
@@ -581,45 +560,26 @@ ex:compliance
                 odrl:rightOperand ex:realtime
             ]
         ] ;
-        odrl:target <https://example.org/assets/risk-metrics-schema>
-    ] ;
-
-    odrl:obligation [
-        a odrl:Duty ;
-        rdfs:label "Schema change notification" ;
-        dprod:subjectOfDuty <https://example.org/agents/data-platform> ;
-        odrl:action ex:notify ;
-        odrl:target <https://example.org/assets/schema-changes> ;
-        ex:noticePeriod "P14D"^^xsd:duration
-    ] ;
-
-    odrl:permission [
-        a odrl:Permission ;
-        odrl:action odrl:display
-    ] ;
-
-    odrl:permission [
-        a odrl:Permission ;
-        odrl:action ex:nonDisplay
+        odrl:target ex:riskMetricsSchema
     ] .
 
 
-############################# Contract 7: Audit Logs #########################
+############################# Offer 7: Audit Logs #########################
 # Read-only, retention, purpose restriction
 
-<https://example.org/offers/audit-logs> a dprod:DataOffer ;
+ex:auditLogsOffer a dprod:DataOffer ;
     rdfs:label "Audit Log Archive" ;
     odrl:profile <https://ekgf.org/dprod/spec/develop/contracts/profile/> ;
-    odrl:assigner <https://example.org/agents/data-platform> ;
-    odrl:target <https://example.org/assets/audit-logs> ;
-    dprod:offerLifecycleStatus dprod:Active ;
+    odrl:assigner ex:dataPlatformTeam ;
+    odrl:target ex:auditLogs ;
+    dprod:offerLifecycleStatus dprod:Published ;
 
     odrl:permission [
         a odrl:Permission ;
         odrl:action odrl:read ;
         odrl:constraint [
             a odrl:Constraint ;
-            odrl:leftOperand odrl:purpose ;
+            odrl:leftOperand ex:requestPurpose ;
             odrl:operator odrl:eq ;
             odrl:rightOperand ex:compliance
         ]
@@ -627,12 +587,12 @@ ex:compliance
 
     odrl:obligation [
         a odrl:Duty ;
-        rdfs:label "7-year retention limit" ;
+        rdfs:label "Delete once kept for 7 years" ;
         odrl:action odrl:delete ;
         odrl:constraint [
             a odrl:Constraint ;
-            odrl:leftOperand ex:retentionPeriod ;
-            odrl:operator odrl:gt ;
+            odrl:leftOperand ex:retentionAge ;
+            odrl:operator odrl:gteq ;
             odrl:rightOperand "P7Y"^^xsd:duration
         ]
     ] ;
@@ -648,215 +608,170 @@ ex:compliance
     ] .
 
 
-############################# Contract 8: Multi-Asset Bundle #########################
-# Multiple targets, multiple permissions
+############################# Offer 8: Market Data Bundle #########################
+# Multiple targets, rule-level target override; same rules as
+# examples/contracts/collections-and-target-inheritance.
 
-<https://example.org/offers/multi-asset> a dprod:DataOffer ;
-    rdfs:label "Multi-Asset Data Bundle" ;
+ex:marketDataBundle a dprod:DataOffer ;
+    rdfs:label "Market Data Bundle" ;
     odrl:profile <https://ekgf.org/dprod/spec/develop/contracts/profile/> ;
-    odrl:assigner <https://example.org/agents/data-platform> ;
-    odrl:target <https://example.org/assets/market-prices> ,
-               <https://example.org/assets/reference-data> ,
-               <https://example.org/assets/risk-metrics> ;
-    dprod:offerLifecycleStatus dprod:Active ;
-    dprod:effectiveDate "2026-01-01T00:00:00Z"^^xsd:dateTime ;
-    dprod:expirationDate "2026-12-31T23:59:59Z"^^xsd:dateTime ;
+    odrl:assigner ex:dataPlatformTeam ;
+    odrl:target ex:marketPrices , ex:referenceData , ex:riskMetrics ;
 
     odrl:permission [
         a odrl:Permission ;
-        odrl:action odrl:read ;
-        odrl:target <https://example.org/assets/market-prices>
-    ] ;
-
-    odrl:permission [
-        a odrl:Permission ;
-        odrl:action odrl:read ;
-        odrl:target <https://example.org/assets/reference-data>
-    ] ;
-
-    odrl:permission [
-        a odrl:Permission ;
-        odrl:action odrl:read ;
-        odrl:target <https://example.org/assets/risk-metrics>
-    ] ;
-
-    odrl:permission [
-        a odrl:Permission ;
-        odrl:action odrl:aggregate ;
-        odrl:target <https://example.org/assets/multi-asset-bundle> ;
-        odrl:constraint [
-            a odrl:Constraint ;
-            odrl:leftOperand ex:environment ;
-            odrl:operator odrl:eq ;
-            odrl:rightOperand ex:production
-        ]
-    ] ;
-
-    odrl:permission [
-        a odrl:Permission ;
-        odrl:action ex:nonDisplay ;
-        odrl:target <https://example.org/assets/multi-asset-bundle> ;
-        odrl:constraint [
-            a odrl:Constraint ;
-            odrl:leftOperand ex:recipientType ;
-            odrl:operator odrl:eq ;
-            odrl:rightOperand ex:internal
-        ]
-    ] ;
-
-    odrl:prohibition [
-        a odrl:Prohibition ;
-        odrl:action odrl:distribute ;
-        odrl:target <https://example.org/assets/market-prices>
-    ] ;
-
-    odrl:prohibition [
-        a odrl:Prohibition ;
-        odrl:action odrl:distribute ;
-        odrl:target <https://example.org/assets/reference-data>
-    ] ;
-
-    odrl:prohibition [
-        a odrl:Prohibition ;
-        odrl:action odrl:distribute ;
-        odrl:target <https://example.org/assets/risk-metrics>
-    ] .
-
-
-############################# DataContract 1: Analytics → Customer API v2 #########################
-
-<https://example.org/agreements/analytics-customer-2026> a dprod:DataContract ;
-    rdfs:label "Analytics Customer Data 2026" ;
-    odrl:profile <https://ekgf.org/dprod/spec/develop/contracts/profile/> ;
-    dprod:acceptsOffer <https://example.org/offers/customer-api-v2> ;
-    odrl:assigner <https://example.org/agents/data-platform> ;
-    odrl:assignee <https://example.org/agents/analytics> ;
-    odrl:target <https://example.org/assets/customer-data> ;
-    dprod:effectiveDate "2026-02-01T00:00:00Z"^^xsd:dateTime ;
-    dprod:expirationDate "2026-12-31T23:59:59Z"^^xsd:dateTime ;
-
-    odrl:obligation <https://example.org/duties/cust-delivery-2026-001> ;
-    odrl:obligation <https://example.org/duties/cust-schema-2026-001> ;
-
-    odrl:permission [
-        a odrl:Permission ;
-        odrl:assignee <https://example.org/agents/analytics> ;
+        rdfs:label "Read: applies to all three targets" ;
         odrl:action odrl:read
     ] ;
 
     odrl:permission [
         a odrl:Permission ;
-        odrl:assignee <https://example.org/agents/analytics> ;
-        odrl:action odrl:derive ;
-        odrl:constraint [
-            a odrl:Constraint ;
-            odrl:leftOperand ex:derivationType ;
-            odrl:operator odrl:eq ;
-            odrl:rightOperand ex:nonSubstitutive
-        ]
+        rdfs:label "Aggregate: applies to the bundle as a whole" ;
+        odrl:action odrl:aggregate ;
+        odrl:target ex:marketDataBundleAsset
     ] ;
-
-    odrl:obligation <https://example.org/duties/cust-report-2026-001> ;
 
     odrl:prohibition [
         a odrl:Prohibition ;
-        odrl:assignee <https://example.org/agents/analytics> ;
+        rdfs:label "No redistribution: applies to all three targets" ;
         odrl:action odrl:distribute
     ] .
 
 
-############################# DataContract 2: Trading → Market Data Feed #########################
+############################# DataContract 1: Analytics → Customer API v2 #########################
+# Same rules as examples/contracts/lifecycle-and-versioning.
 
-<https://example.org/agreements/trading-market-data-2026> a dprod:DataContract ;
+ex:analyticsCustomerData2026 a dprod:DataContract ;
+    rdfs:label "Analytics Customer Data 2026" ;
+    odrl:profile <https://ekgf.org/dprod/spec/develop/contracts/profile/> ;
+    dprod:acceptsOffer ex:customerApiV2 ;
+    odrl:assigner ex:dataPlatformTeam ;
+    odrl:assignee ex:analyticsTeam ;
+    odrl:target ex:customerData ;
+    dprod:contractLifecycleStatus dprod:InForce ;
+    dprod:effectiveDate "2026-02-01T00:00:00Z"^^xsd:dateTime ;
+    dprod:expirationDate "2026-12-31T23:59:59Z"^^xsd:dateTime ;
+    odrl:obligation ex:dailyDelivery .
+
+ex:dailyDelivery a odrl:Duty ;
+    dprod:subjectOfDuty ex:dataPlatformTeam ;
+    dprod:objectOfDuty ex:analyticsTeam ;
+    odrl:action ex:deliver ;
+    dprod:schedule ex:dailyAt0700 ;
+    dprod:deadline "PT30M"^^xsd:duration .
+
+
+############################# DataContract 2: Analytics → Market Data Feed #########################
+# Same rules as examples/contracts/data-offer-and-contract.
+
+ex:tradingMarketData2026 a dprod:DataContract ;
     rdfs:label "Trading Market Data 2026" ;
     odrl:profile <https://ekgf.org/dprod/spec/develop/contracts/profile/> ;
-    dprod:acceptsOffer <https://example.org/offers/market-data-feed> ;
-    odrl:assigner <https://example.org/agents/trading-data> ;
-    odrl:assignee <https://example.org/agents/analytics> ;
-    odrl:target <https://example.org/assets/market-prices> ;
+    dprod:acceptsOffer ex:marketDataFeed ;
+    odrl:assigner ex:dataPlatformTeam ;
+    odrl:assignee ex:analyticsTeam ;
+    odrl:target ex:marketPrices ;
+    dprod:contractLifecycleStatus dprod:InForce ;
     dprod:effectiveDate "2026-01-15T00:00:00Z"^^xsd:dateTime ;
     dprod:expirationDate "2026-12-31T23:59:59Z"^^xsd:dateTime ;
 
-    odrl:obligation <https://example.org/duties/mkt-delivery-2026-001> ;
-    odrl:obligation <https://example.org/duties/mkt-schema-2026-001> ;
+    odrl:obligation ex:marketDataDelivery , ex:marketDataSchemaConformance , ex:marketDataUsageReport ;
 
     odrl:permission [
         a odrl:Permission ;
-        odrl:assignee <https://example.org/agents/analytics> ;
+        odrl:assignee ex:analyticsTeam ;
         odrl:action odrl:display
     ] ;
 
     odrl:permission [
         a odrl:Permission ;
-        odrl:assignee <https://example.org/agents/analytics> ;
-        odrl:action ex:nonDisplay ;
-        odrl:constraint [
-            a odrl:Constraint ;
-            odrl:leftOperand ex:recipientType ;
-            odrl:operator odrl:eq ;
-            odrl:rightOperand ex:internal
-        ]
+        odrl:assignee ex:analyticsTeam ;
+        odrl:action odrl:derive
     ] ;
 
     odrl:prohibition [
         a odrl:Prohibition ;
-        odrl:assignee <https://example.org/agents/analytics> ;
+        odrl:assignee ex:analyticsTeam ;
         odrl:action odrl:distribute
     ] .
 
+ex:marketDataDelivery a odrl:Duty ;
+    dprod:subjectOfDuty ex:dataPlatformTeam ;
+    dprod:objectOfDuty ex:analyticsTeam ;
+    odrl:action ex:deliver ;
+    dprod:schedule ex:every15Minutes ;
+    dprod:deadline "PT5M"^^xsd:duration .
 
-############################# Duty Instances (with lifecycle state) #########################
+ex:marketDataSchemaConformance a odrl:Duty ;
+    dprod:subjectOfDuty ex:dataPlatformTeam ;
+    dprod:objectOfDuty ex:analyticsTeam ;
+    odrl:action ex:conformTo ;
+    odrl:target ex:marketDataSchema .
 
-<https://example.org/duties/cust-delivery-2026-001> a odrl:Duty ;
+ex:marketDataUsageReport a odrl:Duty ;
+    dprod:subjectOfDuty ex:analyticsTeam ;
+    dprod:objectOfDuty ex:dataPlatformTeam ;
+    odrl:action ex:reportUsage ;
+    dprod:schedule ex:monthlyOnThe1st ;
+    dprod:deadline "P5D"^^xsd:duration .
+
+
+############################# Duty Instances (evaluator-computed state) #########################
+# Not part of any contract: no contract lists them as an odrl:obligation.
+# Each instance is one occurrence of a contract duty rule, recorded with
+# prov:wasDerivedFrom, and carries the state an evaluator computed for it.
+# It is supplied with each evaluation, not authored into the contract.
+
+ex:dailyDelivery20260204 a odrl:Duty ;
     rdfs:label "Customer data delivery (2026-02-04)" ;
-    dprod:subjectOfDuty <https://example.org/agents/data-platform> ;
-    dprod:objectOfDuty <https://example.org/agents/analytics> ;
+    prov:wasDerivedFrom ex:dailyDelivery ;
+    dprod:subjectOfDuty ex:dataPlatformTeam ;
+    dprod:objectOfDuty ex:analyticsTeam ;
     odrl:action ex:deliver ;
-    odrl:target <https://example.org/assets/customer-data> ;
-    dprod:schedule ex:daily-0700-london ;
-    dprod:deadline "PT30M"^^xsd:duration ;
+    odrl:target ex:customerData ;
     dprod:dutyState dprod:Fulfilled .
 
-<https://example.org/duties/cust-schema-2026-001> a odrl:Duty ;
-    rdfs:label "Customer API schema conformance" ;
-    dprod:subjectOfDuty <https://example.org/agents/data-platform> ;
-    dprod:objectOfDuty <https://example.org/agents/analytics> ;
-    odrl:action ex:conformTo ;
-    odrl:target <https://example.org/assets/customer-api-schema> ;
-    dprod:dutyState dprod:Active .
-
-<https://example.org/duties/cust-report-2026-001> a odrl:Duty ;
-    rdfs:label "Analytics usage report (February)" ;
-    dprod:subjectOfDuty <https://example.org/agents/analytics> ;
-    dprod:objectOfDuty <https://example.org/agents/data-platform> ;
-    odrl:action ex:report ;
-    odrl:target <https://example.org/assets/usage-stats> ;
-    dprod:deadline "P30D"^^xsd:duration ;
-    dprod:dutyState dprod:Active .
-
-<https://example.org/duties/mkt-delivery-2026-001> a odrl:Duty ;
-    rdfs:label "Market data delivery (latest interval)" ;
-    dprod:subjectOfDuty <https://example.org/agents/trading-data> ;
-    dprod:objectOfDuty <https://example.org/agents/analytics> ;
+ex:dailyDelivery20260205 a odrl:Duty ;
+    rdfs:label "Customer data delivery (2026-02-05)" ;
+    prov:wasDerivedFrom ex:dailyDelivery ;
+    dprod:subjectOfDuty ex:dataPlatformTeam ;
+    dprod:objectOfDuty ex:analyticsTeam ;
     odrl:action ex:deliver ;
-    odrl:target <https://example.org/assets/market-prices> ;
-    dprod:schedule ex:every-15-minutes-london ;
-    dprod:deadline "PT5M"^^xsd:duration ;
-    dprod:dutyState dprod:Fulfilled .
-
-<https://example.org/duties/mkt-schema-2026-001> a odrl:Duty ;
-    rdfs:label "Market data schema conformance" ;
-    dprod:subjectOfDuty <https://example.org/agents/trading-data> ;
-    dprod:objectOfDuty <https://example.org/agents/analytics> ;
-    odrl:action ex:conformTo ;
-    odrl:target <https://example.org/assets/market-data-schema> ;
-    dprod:dutyState dprod:Active .
-
-<https://example.org/duties/mkt-delivery-2026-late> a odrl:Duty ;
-    rdfs:label "Market data delivery (missed interval)" ;
-    dprod:subjectOfDuty <https://example.org/agents/trading-data> ;
-    odrl:action ex:deliver ;
-    odrl:target <https://example.org/assets/market-prices> ;
-    dprod:schedule ex:every-15-minutes-london ;
-    dprod:deadline "PT5M"^^xsd:duration ;
+    odrl:target ex:customerData ;
     dprod:dutyState dprod:Violated .
+
+ex:marketDataDelivery20260302T0900 a odrl:Duty ;
+    rdfs:label "Market data delivery (2026-03-02 09:00)" ;
+    prov:wasDerivedFrom ex:marketDataDelivery ;
+    dprod:subjectOfDuty ex:dataPlatformTeam ;
+    dprod:objectOfDuty ex:analyticsTeam ;
+    odrl:action ex:deliver ;
+    odrl:target ex:marketPrices ;
+    dprod:dutyState dprod:Fulfilled .
+
+ex:marketDataDelivery20260302T0915 a odrl:Duty ;
+    rdfs:label "Market data delivery (2026-03-02 09:15, missed)" ;
+    prov:wasDerivedFrom ex:marketDataDelivery ;
+    dprod:subjectOfDuty ex:dataPlatformTeam ;
+    dprod:objectOfDuty ex:analyticsTeam ;
+    odrl:action ex:deliver ;
+    odrl:target ex:marketPrices ;
+    dprod:dutyState dprod:Violated .
+
+ex:marketDataSchemaConformance2026 a odrl:Duty ;
+    rdfs:label "Market data schema conformance" ;
+    prov:wasDerivedFrom ex:marketDataSchemaConformance ;
+    dprod:subjectOfDuty ex:dataPlatformTeam ;
+    dprod:objectOfDuty ex:analyticsTeam ;
+    odrl:action ex:conformTo ;
+    odrl:target ex:marketDataSchema ;
+    dprod:dutyState dprod:Active .
+
+ex:marketDataUsageReport202602 a odrl:Duty ;
+    rdfs:label "Analytics usage report (February)" ;
+    prov:wasDerivedFrom ex:marketDataUsageReport ;
+    dprod:subjectOfDuty ex:analyticsTeam ;
+    dprod:objectOfDuty ex:dataPlatformTeam ;
+    odrl:action ex:reportUsage ;
+    odrl:target ex:marketPrices ;
+    dprod:dutyState dprod:Active .
