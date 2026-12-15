@@ -40,6 +40,7 @@
       "definitions": "publication/definitions/develop.ttl",
       "assets": [
         "assets/DPROD.drawio.svg",
+        "assets/dprod-contracts-overview.svg",
         "assets/dprod.jpg",
         "assets/favicon.ico",
         "assets/favicon.png"
