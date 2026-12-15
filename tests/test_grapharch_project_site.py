@@ -44,6 +44,18 @@ class ProjectSiteTests(unittest.TestCase):
         self.assertIn("output/grapharch-pages/website/", workflow)
         self.assertIn("include-hidden-files: true", workflow)
 
+    def test_concepts_pairs_the_introduction_with_its_figure(self):
+        source = (CONTENT / "concepts.md").read_text()
+        metadata, body = source.split("---", 2)[1:]
+        self.assertIn("  hero: landing\n", metadata)
+        # GraphArch uses the last figure before the cards for its two-column layout.
+        intro = body.split("### Data Product", 1)[0]
+        self.assertRegex(
+            intro,
+            r"(?s)<figure markdown>\s*!\[[^]]+\]\(assets/dprod-overview-model\.svg\)"
+            r"\s*<figcaption>[^<]+</figcaption>\s*</figure>\s*$",
+        )
+
     def test_home_overview_panel_is_selected_in_source_content(self):
         source = (CONTENT / "index.md").read_text()
         self.assertIn("  panel_sections: [what-is-dprod]\n", source)
