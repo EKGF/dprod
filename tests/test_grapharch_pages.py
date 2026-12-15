@@ -10,18 +10,14 @@ sys.path.insert(0, str(ROOT / 'scripts'))
 
 
 class PagesPublicationTests(unittest.TestCase):
-    def test_pages_profile_uses_default_repository_url_without_changing_manifest(self):
+    def test_pages_profile_preserves_the_public_canonical_url(self):
         from pages_publication import hosting_configuration
         config = json.loads((ROOT / 'publication/publications.json').read_text())
-        original = config['canonical_url']
-        profile = {'version': 1, 'platform': 'github-pages', 'canonical_url': 'https://ekgf.github.io/dprod/'}
+        profile = json.loads((ROOT / 'publication/github-pages.json').read_text())
         hosted = hosting_configuration(config, profile)
-        self.assertEqual(hosted['canonical_url'], profile['canonical_url'])
+        self.assertEqual(hosted['canonical_url'], 'https://ekgf.org/dprod/')
         self.assertEqual(hosted['mount'], '/dprod')
-        self.assertEqual(config['canonical_url'], original)
-        profile['canonical_url'] = 'https://ekgf.org/dprod/'
-        with self.assertRaises(ValueError):
-            hosting_configuration(config, profile)
+        self.assertEqual(config['canonical_url'], 'https://ekgf.org/dprod/')
 
     def test_pages_artifact_is_mounted_contents_not_a_second_dprod_directory(self):
         from pages_publication import prepare_artifact
