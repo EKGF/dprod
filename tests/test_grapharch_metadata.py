@@ -67,11 +67,21 @@ class GrapharchMetadataTests(unittest.TestCase):
         self.assertIn('https://github.com/EKGF/dprod/pulls', bodies)
         self.assertIn('https://github.com/EKGF/dprod/issues/new', bodies)
         self.assertIn('https://github.com/EKGF/dprod/issues', bodies)
-        template = (ROOT / 'respec/template.html').read_text()
-        downloads = template.split('key: "Download as RDF:"', 1)[1].split('localBiblio:', 1)[0]
-        for label, path in re.findall(r'value: "([^"]+)",\s*href: "([^"]+)"', downloads):
-            self.assertIn(label, bodies)
-            self.assertIn(f'href="../rdf/{path}"', bodies)
+        self.assertEqual(str(graph.value(target, GA.latestVersion)), 'https://www.omg.org/spec/DPROD/')
+        self.assertEqual(str(graph.value(target, GA.editorDraft)), 'https://github.com/EKGF/dprod/tree/develop')
+        self.assertNotRegex(bodies, r'href="[^"]*\.(?:htm|html|org|com)\."')
+
+    def test_publication_date_comes_from_the_ontology(self):
+        from rdflib import DCTERMS, URIRef, XSD
+        graph = Graph().parse(ROOT / 'publication/definitions/develop.ttl')
+        for target in (DOC.specification, DOC.pdf, DOC['omg-pdf']):
+            self.assertEqual(graph.value(target, GA.metadataSource), DOC['source:ontology'])
+            self.assertIn((target, GA.derivedMetadata, GA.publicationDate), graph)
+            self.assertIsNone(graph.value(target, GA.publicationDate))
+        ontology = Graph().parse(ROOT / 'ontology/dprod/dprod-ontology.ttl')
+        issued, = ontology.objects(URIRef('https://ekgf.org/dprod/spec/develop/'), DCTERMS.issued)
+        self.assertEqual(issued.datatype, XSD.date)
+        self.assertRegex(str(issued), r'^\d{4}-\d{2}-\d{2}$')
 
     def test_rows_link_artifacts_of_the_same_build_relative_to_the_publication(self):
         # Hosts are deployment configuration. A row link into the deployment
@@ -98,7 +108,7 @@ class GrapharchMetadataTests(unittest.TestCase):
             self.assertEqual(str(graph.value(target, GA.destination)), 'rdf')
             slug = str(graph.value(target, GA.slug))
             declared |= {f'{slug}.{extensions[f]}' for f in graph.objects(target, GA.rdfFormat)}
-        downloads = 0
+        downloads = []
         for row in graph.objects(DOC.specification, GA.metadataRow):
             for href in re.findall(r'href="([^"]+)"', str(graph.value(row, GA.body) or '')):
                 self.assertNotRegex(href, r'^https://(ekgf\.org|ekgf\.github\.io)/dprod/', href)
@@ -111,8 +121,8 @@ class GrapharchMetadataTests(unittest.TestCase):
                     self.assertNotIn('/', name, href)
                     self.assertIn(name, declared, href)
                     self.assertIn(name, bundle, href)
-                    downloads += 1
-        self.assertEqual(downloads, 13)
+                    downloads.append(name)
+        self.assertCountEqual(downloads, declared)
         self.assertEqual(len(declared), 13)
 
     def test_product_logo_is_a_retained_source_asset_separate_from_authority(self):

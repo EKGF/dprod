@@ -4,7 +4,6 @@ venv/
 __pypackages__/
 .envrc
 .direnv/
-dist/
 poetry.lock
 .DS_Store
 .texpadtmp

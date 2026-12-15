@@ -7,18 +7,16 @@ import hashlib
 import json
 from pathlib import Path
 import subprocess
-import sys
 import re
 import urllib.parse
 import xml.etree.ElementTree as ET
 
 from rdflib import Graph, Namespace, OWL, RDF, URIRef
 
+from jsonld_context import ApplicationContext, SimpleContext
 from publication_manifest import require_sha, source_path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / 'spec-generator'))
-from jsonld_context import ApplicationContext, SimpleContext
 
 GA = Namespace('https://ekgf.org/ontology/grapharch#')
 PROJECT = URIRef('urn:dprod-showcase:project')

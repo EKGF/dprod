@@ -70,6 +70,8 @@ jobs:
           --generator-version "${{ steps.grapharch.outputs.version }}"
           --generator-revision "${{ steps.grapharch.outputs.revision }}"
           --output output/grapharch-pages
+      - name: Verify the generated specification and legal notices
+        run: python tests/check_publication.py output/grapharch-pages/publications/develop
       - name: Upload site contents under the host-owned /dprod/ prefix
         uses: actions/upload-pages-artifact@v4
         with:

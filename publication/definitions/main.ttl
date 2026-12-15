@@ -645,7 +645,7 @@ doc:scope a ga:Scope .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix sh: <http://www.w3.org/ns/shacl#> .
 
-# Legal notices from the content commit's ReSpec template.
+# The 1.0 source branch stores its legal disclosure in the historical HTML file.
 doc:project ga:collector <urn:dprod-showcase:source:legal-preamble> .
 <urn:dprod-showcase:source:legal-preamble> a ga:CollectorUse ;
     ga:collectorType ga:HtmlPreambleCollector ;

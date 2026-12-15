@@ -1,4 +1,4 @@
-# Regenerate with: python spec-generator/contracts_diagram.py  (run from the repository root)
+# Regenerate with: python scripts/contracts_diagram.py  (run from the repository root)
 """Generate assets/dprod-contracts-overview.svg after the ASCII overview in
 dprod-contracts/docs/contracts-guide.md: a DataOffer box, an "accept" arrow and a
 DataContract box, with the computed duty-state lifecycle underneath. Drawn in the

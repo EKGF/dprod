@@ -184,7 +184,7 @@ class LifecycleStatusOntologyTest(unittest.TestCase):
             CORE_ONTOLOGY_FILE,
             CORE_SHAPES_FILE,
             REPOSITORY_ROOT / "examples" / "dprod-example.json",
-            REPOSITORY_ROOT / "respec" / "template.html",
+            *sorted((REPOSITORY_ROOT / "publication" / "standards").glob("*.md")),
             CONTRACTS_ONTOLOGY_FILE,
             CONTRACTS_DIR / "README.md",
             *sorted((CONTRACTS_DIR / "docs").glob("*.md")),
@@ -205,7 +205,7 @@ class LifecycleStatusOntologyTest(unittest.TestCase):
 
         for path in (
             REPOSITORY_ROOT / "examples" / "dprod-example.json",
-            REPOSITORY_ROOT / "respec" / "template.html",
+            *sorted((REPOSITORY_ROOT / "publication" / "standards").glob("*.md")),
         ):
             with self.subTest(path=path, obsolete_name="lifecycleStatus key"):
                 self.assertNotIn('"lifecycleStatus"', path.read_text(encoding="utf-8"))

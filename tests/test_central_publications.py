@@ -375,7 +375,6 @@ class CentralPublicationTests(unittest.TestCase):
                                  [(URIRef(config['website']['target']), URIRef(config['canonical_url']))])
 
     def test_context_serialization_uses_each_versions_ontology_namespace(self):
-        sys.path.insert(0, str(ROOT / 'spec-generator'))
         from rdflib import Graph, URIRef, RDF, OWL
         from jsonld_context import ApplicationContext, SimpleContext
         graph = Graph()
@@ -427,7 +426,6 @@ class CentralPublicationTests(unittest.TestCase):
         self.assertIn('pull_request_target:', workflow)
         self.assertIn('ref: develop', workflow)
         self.assertNotIn('pull_request.head.sha', workflow)
-        self.assertNotIn('spec-generator/main.py', workflow)
         self.assertIn('workflow_run:', workflow)
         self.assertNotIn('set -e', workflow)
         self.assertNotIn('--token', workflow)
