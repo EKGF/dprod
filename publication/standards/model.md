@@ -69,7 +69,7 @@ the shared FIBO specification for callable bonds.
     "title": "UK Bonds",
     "description": "UK Bonds is your one-stop-shop for all your bonds!",
     "dataProductOwner": "https://www.linkedin.com/in/tonyseale/",
-    "dataProductLifecycleStatus": "https://ekgf.org/dprod/spec/develop/data/lifecycle-status/Consume",
+    "dataProductLifecycleStatus": "Consume",
     "outputPort": {
       "id": "https://y.com/products/uk-bonds/ports/10-year-api",
       "type": "DataService",

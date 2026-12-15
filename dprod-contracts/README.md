@@ -44,7 +44,7 @@ See [examples/](examples/) for complete working policies:
 |-----------|----------|-----------------|
 | Duty state | Undefined | Pending -> Active -> Fulfilled/Violated |
 | Bilateral duties | Unilateral (assignee only) | Assigner duties + assignee duties |
-| Conflict resolution | Configurable | Default: Prohibition > Permission; per-policy override allowed |
+| Conflict resolution | Configurable; default `odrl:invalid` | Profile default: Prohibition > Permission (a deviation from ODRL §2.10, kept for backward compatibility); per-policy override allowed |
 | Evaluation order | Undefined | Order-independent; errors never fail open |
 | Operand resolution | Implicit | Explicit source + property bindings over normalized inputs |
 | Scheduling | -- | Reusable `dprod:Schedule` resources with format-specific expressions and per-instance `deadline` |
@@ -96,7 +96,7 @@ Pending ──────────────> Active
                    Fulfilled  Violated
 ```
 
-An `odrl:Duty` progresses through evaluator-computed `dprod:dutyState` values. In contrast, a publisher authors `dprod:offerLifecycleStatus`, and a contract-management process authors `dprod:contractLifecycleStatus`. The status properties are sub-properties of the core `dprod:lifecycleStatus`; `dprod:dutyState` deliberately is not. All values are open `skos:Concept` values, so enterprises may use their own taxonomies.
+An `odrl:Duty` progresses through evaluator-computed `dprod:dutyState` values. In contrast, a publisher authors `dprod:offerLifecycleStatus`, and a contract-management process authors `dprod:contractLifecycleStatus`. The status properties are sub-properties of the core `dprod:lifecycleStatus`; `dprod:dutyState` deliberately is not. All values are open `skos:Concept` values, so enterprises may use their own taxonomies. DPROD ships two optional schemes: `dprod:DutyStateScheme` for the four duty states above, and `dprod:DataContractLifecycleStatus` for authored offer and contract statuses (draft, published, in force, withdrawn, superseded, expired). Only duty state has transitions.
 
 ### 5. Structured Operand Resolution
 

@@ -19,7 +19,7 @@ ODCS and DPROD Contracts solve the same problem — formalizing data agreements 
 | **Access control** | `roles` with approval chains | `odrl:Permission` / `odrl:Prohibition` with constraints |
 | **Pricing** | `price` section | Out of scope (rights and obligations only) |
 | **Formal semantics** | No | Yes (deterministic evaluation, conflict resolution) |
-| **Lifecycle** | `status` field | 4-state machine (Pending, Active, Fulfilled, Violated) |
+| **Lifecycle** | `status` field | Authored offer/contract status (Draft, Published, InForce, Withdrawn, Superseded, Expired) plus evaluator-computed duty state (Pending, Active, Fulfilled, Violated) |
 | **Interoperability** | YAML tooling | SPARQL, linked data, ODRL processors |
 | **Infrastructure** | `servers` section | Out of scope (not policy) |
 
@@ -43,7 +43,7 @@ ODCS and DPROD Contracts solve the same problem — formalizing data agreements 
 # ODCS quality rule: nullValues mustBe 0
 odrl:obligation [
     a odrl:Duty ;
-    dprod:subjectOfDuty ex:data-team ;
+    dprod:subjectOfDuty ex:sellerDataTeam ;
     odrl:action [
         rdf:value ex:conformTo ;
         odrl:refinement [
@@ -75,7 +75,7 @@ roles:
 ```turtle
 odrl:permission [
     a odrl:Permission ;
-    odrl:assignee ex:reporting-users ;
+    odrl:assignee ex:microstrategyUsers ;
     odrl:action odrl:read ;
     odrl:constraint [
         a odrl:Constraint ;
@@ -106,14 +106,14 @@ This is critical for enterprise data governance beyond bilateral agreements.
 
 **ODCS** has a `status` field with no formal transition rules.
 
-**DPROD Contracts** has a formal 4-state machine:
+**DPROD Contracts** keeps two things apart. Offers and contracts carry an authored status, `dprod:offerLifecycleStatus` or `dprod:contractLifecycleStatus`, from the optional scheme Draft, Published, InForce, Withdrawn, Superseded and Expired. Duties carry a state an evaluator computes, `dprod:dutyState`, with a formal 4-state machine:
 
 ```
 Pending → Active → Fulfilled
                   → Violated
 ```
 
-Each duty instance tracks its own state, enabling fine-grained compliance monitoring.
+Each duty instance tracks its own state, enabling fine-grained compliance monitoring. Duty instances are not part of the contract: the contract states the duty rules, and the instances and their state are kept outside it.
 
 ---
 
@@ -124,11 +124,11 @@ Each duty instance tracks its own state, enabling fine-grained compliance monito
 | ODCS Section | DPROD Contracts | Notes |
 |---|---|---|
 | `kind: DataContract` | `a dprod:DataOffer` | Subclass of `odrl:Offer` |
-| `status` | `dprod:offerLifecycleStatus` (or `dprod:contractLifecycleStatus` for Agreements) | Authored status with range `skos:Concept`; enterprise SKOS taxonomies are supported |
+| `status` | `dprod:offerLifecycleStatus` (or `dprod:contractLifecycleStatus` for Agreements) | Authored status with range `skos:Concept`, e.g. `status: active` → `dprod:Published`; enterprise SKOS taxonomies are supported |
 | `version` | `dct:hasVersion` | Standard Dublin Core |
 | `domain` / `dataProduct` | Core DPROD `dprod:DataProduct` | Linked via `odrl:hasPolicy` |
-| `description.purpose` | `odrl:purpose` constraint | On permission or duty |
-| `description.limitations` | `odrl:Prohibition` + constraints | Express as restrictions |
+| `description.purpose` | Purpose constraint (`ex:requestPurpose`, reading `odrl:purpose` from the request) | On permission or duty |
+| `description.limitations` | `odrl:Prohibition` + constraints | e.g. no buyer information → no use for buyer analytics |
 | `apiVersion` | `odrl:profile` | Profile URI identifies version |
 | `tenant` | Organization context on `odrl:Party` | Via `odrl:partOf` and `odrl:PartyCollection` |
 | `id` | Resource URI | Inherent in RDF |
@@ -167,8 +167,8 @@ Each duty instance tracks its own state, enabling fine-grained compliance monito
 | `availability` | `ex:availability` + refinement | Of the conformance duty's action |
 | `throughput` | `ex:throughput` + refinement | Of the conformance duty's action |
 | `frequency` | `dprod:schedule` on delivery duty | Reusable RFC 5545 or POSIX crontab schedule |
-| `timeOfAvailability` | `dprod:deadline` on delivery duty | XSD duration |
-| `retention` | `odrl:Duty` + `odrl:delete` + `ex:retentionPeriod` | Retention as obligation |
+| `timeOfAvailability` | `dprod:schedule` + `dprod:deadline` on delivery duty | `09:00-08:00` (09:00 at UTC-8) → due daily at 00:00 `Etc/GMT+8`, deadline `PT9H` |
+| `retention` | `odrl:Duty` + `odrl:delete` + `ex:retentionAge` `odrl:gteq` constraint | Retention as obligation |
 | `generalAvailability` | `dprod:effectiveDate` | Contract start date |
 | `endOfSupport` / `endOfLife` | `dprod:expirationDate` | Contract end date |
 | `timeToRepair` | `dprod:deadline` on repair duty | Per-incident SLA |
@@ -210,7 +210,7 @@ Each duty instance tracks its own state, enabling fine-grained compliance monito
 1. **Data-use policies** — organizational rules, role-based access, purpose restrictions (not just bilateral contracts)
 2. **Formal semantics** — deterministic evaluation function, conflict resolution, verifiable
 3. **Prohibitions** — explicit "you must NOT" rules (ODCS has no prohibition concept)
-4. **Duty lifecycle** — 4-state machine tracking fulfillment per obligation instance
+4. **Duty state** — 4-state machine tracking fulfillment per duty instance, kept apart from the authored offer and contract status
 5. **Constraint composition** — `odrl:and` / `odrl:or` / `dprod:not` for complex rules
 6. **Target inheritance** — policy-level target inherited by rules
 7. **Party collections** — `odrl:partOf` and `odrl:PartyCollection`, with typed transitive evaluation

@@ -223,7 +223,7 @@ def load_examples(parent_folder, white_list=None, black_list=None):
         if os.path.isdir(child_folder_path) and wl_ok and bl_ok:
             # print(f"PROCESS: {child_folder_name}")
             formatted_name = child_folder_name.replace('-', ' ').title()
-            xmpl = example.Example(name=formatted_name)
+            xmpl = example.Example(name=formatted_name, slug=child_folder_name)
             examples.append(xmpl)
             # Read the contents of README.md
             readme_path = os.path.join(child_folder_path, 'README.md')
@@ -253,3 +253,23 @@ def load_examples(parent_folder, white_list=None, black_list=None):
                 xmpl.json = example_json_content
                 break
     return examples
+
+
+def class_anchor(g, class_iri):
+    """Return the id of the section that defines a DPROD class, or None when
+    the class is not DPROD's or has no section. A class section is rendered
+    from the NodeShape that targets it: core shapes keep their shape name as
+    id (dataproductshape), contract shapes use the class name (dataoffer)."""
+    if class_iri is None or not str(class_iri).startswith(globals.ontology_namespace_iri):
+        return None
+    shapes = [
+        str(shape) for shape in g.subjects(SH.targetClass, class_iri)
+        if not (short_name(str(shape)).startswith("Reject") and str(shape).endswith("Shape"))
+    ]
+    for shape in shapes:
+        if shape.startswith(globals.shapes_graph_ns_iri):
+            return shape.replace(globals.shapes_graph_ns_iri, '').lower()
+    for shape in shapes:
+        if shape.startswith(globals.contracts_shapes_ns_iri):
+            return str(class_iri).replace(globals.ontology_namespace_iri, '').lower()
+    return None

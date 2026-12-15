@@ -1,21 +1,21 @@
 {
   "@context": "https://ekgf.org/dprod/spec/develop/dprod-simple.jsonld",
-  "id": "https://y.com/products/equity-trade-xxx",
+  "id": "https://y.com/products/equity-trade-euronext-paris",
   "type": "DataProduct",
-  "title": "Equity Trade XXX",
+  "title": "Equity Trade Euronext Paris",
   "description": "Trade data defining the outcome of equity trades between parties in different stock markets, where the terms are primarily reflected in the tradable product. Additionally, Trade includes attributes such as the trade date, transacting parties, and settlement terms. Some attributes, such as the parties, are already defined in the Party Product and are simply referenced in Trade",
   "outputPort": {
-    "id": "https://y.com/service/equity-trade-euronext-paris",
+    "id": "https://y.com/products/equity-trade-euronext-paris/ports/parquet",
     "type": "DataService",
     "endpointURL": "abfss://datasetsv1@demo.dfs.core.windows.net/demo/full/trade-euronext",
     "isAccessServiceOf": {
-      "id": "https://y.com/distribution/equity-trade-euronext-paris-parquet",
+      "id": "https://y.com/products/equity-trade-euronext-paris/distributions/parquet",
       "type": "Distribution",
       "format": "https://www.iana.org/assignments/media-types/application/vnd.apache.parquet",
       "isDistributionOf": {
-        "id": "https://y.com/dataset/equity-trade-euronext-paris",
+        "id": "https://y.com/products/equity-trade-euronext-paris/datasets/trades",
         "type": "Dataset",
-        "title": "Equity Trade Euronext Paris XXX",
+        "title": "Equity Trade Euronext Paris Trades",
         "conformsTo": "https://spec.edmcouncil.org/fibo/ontology/BP/Process/FinancialContextAndProcess/SecuritiesTrade"
       }
     }

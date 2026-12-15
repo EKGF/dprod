@@ -26,8 +26,10 @@ The lifecycle of an offer or a contract is recorded with
 [`dprod:contractLifecycleStatus`](https://ekgf.org/dprod/spec/develop/contractLifecycleStatus). Both are
 sub-properties of the core `dprod:lifecycleStatus` and take any `skos:Concept`;
 DPROD ships `dprod:DataContractLifecycleStatus`, an optional concept scheme with the values
-`dprod:Pending`, `dprod:Active`, `dprod:Fulfilled` and
-`dprod:Violated`, which an enterprise may use, extend or replace.
+`dprod:Draft`, `dprod:Published`, `dprod:InForce`, `dprod:Withdrawn`, `dprod:Superseded` and
+`dprod:Expired`, which an enterprise may use, extend or replace. These statuses are authored;
+no evaluator computes them. The computed duty states `dprod:Pending`, `dprod:Active`,
+`dprod:Fulfilled` and `dprod:Violated` belong to a separate scheme, `dprod:DutyStateScheme`.
 
 A DPROD-aware evaluator answers the question "may this agent perform this action on this asset now?"
 It never reads a live graph while doing so. Instead the caller assembles one immutable
@@ -39,7 +41,7 @@ a snapshot of the state of the world, the requesting agent and the clock. Each
 evaluation error rather than a silently false constraint. ODRL's own `odrl:dateTime` operand
 is bound to the context clock, and `dprod:currentAgent` to the requesting agent.
 
-In this example the Trading Data Team offers its Market Price Data product with a single provider duty
+In this example the Data Platform Team offers its Market Price Data product with a single provider duty
 (deliver every 15 minutes, within 5 minutes of the scheduled time), one consumer permission and one
 prohibition. The Analytics Team has accepted the offer for 2026; the contract names both parties and
 links to the offer it accepts.
@@ -53,27 +55,43 @@ links to the offer it accepts.
     "id": "ex:tradingMarketData2026",
     "type": "DataContract",
     "profile": "https://ekgf.org/dprod/spec/develop/contracts/profile/",
-    "assigner": "ex:tradingDataTeam",
+    "assigner": "ex:dataPlatformTeam",
     "assignee": "ex:analyticsTeam",
     "target": "ex:marketPrices",
-    "contractLifecycleStatus": "Active",
+    "contractLifecycleStatus": "InForce",
     "effectiveDate": "2026-01-15T00:00:00Z",
     "expirationDate": "2026-12-31T23:59:59Z",
+    "obligation": {
+      "type": "Duty",
+      "subjectOfDuty": "ex:dataPlatformTeam",
+      "action": {
+        "id": "ex:deliver",
+        "type": "Action",
+        "includedIn": "odrl:distribute"
+      },
+      "schedule": "ex:every15Minutes",
+      "deadline": { "@value": "PT5M", "type": "xsd:duration" }
+    },
     "permission": {
       "type": "Permission",
       "assignee": "ex:analyticsTeam",
       "action": "display"
     },
+    "prohibition": {
+      "type": "Prohibition",
+      "assignee": "ex:analyticsTeam",
+      "action": "distribute"
+    },
     "acceptsOffer": {
       "id": "ex:marketDataFeed",
       "type": "DataOffer",
       "profile": "https://ekgf.org/dprod/spec/develop/contracts/profile/",
-      "assigner": "ex:tradingDataTeam",
+      "assigner": "ex:dataPlatformTeam",
       "target": "ex:marketPrices",
-      "offerLifecycleStatus": "Active",
+      "offerLifecycleStatus": "Published",
       "obligation": {
         "type": "Duty",
-        "subjectOfDuty": "ex:tradingDataTeam",
+        "subjectOfDuty": "ex:dataPlatformTeam",
         "action": "ex:deliver",
         "schedule": {
           "id": "ex:every15Minutes",
@@ -92,7 +110,7 @@ links to the offer it accepts.
 ODRL terms are written as plain names, in the same way DCAT terms are in a data product description.
 The context knows that an action, an operator or a status names a vocabulary term, so
 `"action": "display"` denotes `odrl:display` and
-`"contractLifecycleStatus": "Active"` denotes `dprod:Active`. The offer is shown nested
+`"contractLifecycleStatus": "InForce"` denotes `dprod:InForce`. The offer is shown nested
 inside the contract for readability. In practice a provider publishes the offer once, as its own
 resource, and each contract that accepts it refers to it by identifier.
 The full version of this example, with the domain vocabulary, the parties and the evaluated duty

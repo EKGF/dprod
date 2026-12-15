@@ -8,12 +8,18 @@
   "profile": "https://ekgf.org/dprod/spec/develop/contracts/profile/",
   "assigner": "ex:dataPlatformTeam",
   "target": "ex:riskMetrics",
+  "offerLifecycleStatus": "Published",
   "obligation": [
     {
       "type": "Duty",
       "label": "Delivery: every day at 07:00, within 30 minutes",
       "subjectOfDuty": "ex:dataPlatformTeam",
-      "action": "ex:deliver",
+      "action": {
+        "id": "ex:deliver",
+        "type": "Action",
+        "label": "deliver",
+        "includedIn": "odrl:distribute"
+      },
       "schedule": {
         "id": "ex:dailyAt0700",
         "type": "Schedule",
@@ -26,16 +32,37 @@
       "type": "Duty",
       "label": "Schema conformance",
       "subjectOfDuty": "ex:dataPlatformTeam",
-      "action": "ex:conformTo",
+      "action": {
+        "id": "ex:conformTo",
+        "type": "Action",
+        "label": "conform to",
+        "includedIn": "odrl:use"
+      },
       "target": "ex:riskMetricsSchema"
     },
     {
       "type": "Duty",
-      "label": "Change notification",
+      "label": "Change notification, at least 14 days before the change",
       "subjectOfDuty": "ex:dataPlatformTeam",
-      "action": "ex:notify",
-      "target": "ex:schemaChanges",
-      "ex:noticePeriod": { "@value": "P14D", "type": "xsd:duration" }
+      "action": {
+        "rdf:value": {
+          "id": "ex:notify",
+          "type": "Action",
+          "label": "notify",
+          "includedIn": "odrl:inform"
+        },
+        "refinement": {
+          "type": "Constraint",
+          "leftOperand": {
+            "id": "ex:noticeGiven",
+            "operandSource": "stateSource",
+            "operandProperty": "ex:noticeGiven"
+          },
+          "operator": "gteq",
+          "rightOperand": { "@value": "P14D", "type": "xsd:duration" }
+        }
+      },
+      "target": "ex:schemaChanges"
     },
     {
       "type": "Duty",
@@ -53,7 +80,8 @@
           "operator": "eq",
           "rightOperand": { "id": "ex:realtime" }
         }
-      }
+      },
+      "target": "ex:riskMetricsSchema"
     }
   ]
 }

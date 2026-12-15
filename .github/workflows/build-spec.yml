@@ -39,10 +39,9 @@ jobs:
           cache: 'pip' # caching pip dependencies
       - name: Install dependencies
         run: pip install -r requirements.txt
-      # Runs after the install because the example validation needs rdflib and
-      # pyld. Before issue #246 this step ran first and could only cover tests
-      # with no third-party imports, which is part of why nothing ever parsed
-      # the JSON-LD examples.
+      # Link and duplicate-id checks read the freshly generated dist/index.html.
+      - name: Run spec generator
+        run: python spec-generator/main.py
       - name: Enforce repository policy and validate examples
         run: python -m unittest discover -s tests
       - name: Run contracts tests
@@ -52,5 +51,3 @@ jobs:
       # example or a malformed shape fails the build.
       - name: Validate contracts examples against SHACL shapes
         run: python dprod-contracts/validate.py
-      - name: Run spec generator
-        run: python spec-generator/main.py
