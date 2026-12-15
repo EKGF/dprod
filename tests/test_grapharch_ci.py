@@ -9,7 +9,7 @@ from rdflib import Graph, Namespace, URIRef
 
 ROOT = Path(__file__).resolve().parents[1]
 WORKFLOWS = ROOT / '.github/workflows'
-PAGES = WORKFLOWS / 'grapharch-pages.yml'
+PAGES = WORKFLOWS / 'grapharch.yml'
 BUILD = WORKFLOWS / 'grapharch-publication-build.yml'
 PIN = r'uses: (EKGF/grapharch/.github/actions/grapharch@latest)'
 
@@ -45,7 +45,7 @@ class GrapharchCITests(unittest.TestCase):
         publishers = {path.name for path in WORKFLOWS.glob('*.yml')
                       if 'scripts/central_publications.py' in path.read_text()}
         # The pull request gate builds with the same script but never deploys.
-        self.assertEqual(publishers, {'grapharch-pages.yml', 'grapharch-publication-build.yml'})
+        self.assertEqual(publishers, {'grapharch.yml', 'grapharch-publication-build.yml'})
         self.assertNotIn('deploy-pages', BUILD.read_text())
         text = PAGES.read_text()
         self.assertIn('--hosting-profile publication/github-pages.json', text)
