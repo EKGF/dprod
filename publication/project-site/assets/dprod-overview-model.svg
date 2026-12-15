@@ -1,13 +1,111 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="300" viewBox="0 0 960 300" role="img" aria-labelledby="title desc">
-<title id="title">Four connected parts of a data product description</title>
-<desc id="desc">Products connect to data services through ports and to datasets. Datasets have distributions accessed through services.</desc>
-<defs><style>text{font-family:Arial,Helvetica,sans-serif;fill:#182b35}.title{font-weight:700;font-size:27px}.relation{font-size:17px;fill:#4949b5}.number{font-size:16px;font-weight:700;fill:#4949b5}</style></defs>
-<rect x="5" y="5" width="950" height="290" rx="28" fill="#f5f5fc"/>
-<g fill="none" stroke="#9595cf" stroke-width="3"><path d="M420 75H540"/><path d="M230 125V175"/><path d="M730 125V175"/><path d="M420 225H540"/></g>
-<g fill="#fff" stroke="#d9d9ec" stroke-width="2"><rect x="40" y="25" width="380" height="100" rx="18"/><rect x="540" y="25" width="380" height="100" rx="18"/><rect x="40" y="175" width="380" height="100" rx="18"/><rect x="540" y="175" width="380" height="100" rx="18"/></g>
-<text x="65" y="58" class="number">01 PRODUCT</text><text x="65" y="95" class="title">What is it for?</text>
-<text x="565" y="58" class="number">02 DATA SERVICE</text><text x="565" y="95" class="title">How do I exchange it?</text>
-<text x="65" y="208" class="number">03 DATASET</text><text x="65" y="245" class="title">What does it mean?</text>
-<text x="565" y="208" class="number">04 DISTRIBUTION</text><text x="565" y="245" class="title">In which form?</text>
-<text x="480" y="65" class="relation" text-anchor="middle">ports</text><text x="242" y="156" class="relation">datasets</text><text x="742" y="156" class="relation">access</text><text x="480" y="215" class="relation" text-anchor="middle">forms</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 824 330" width="824pt" height="330pt" role="img" aria-labelledby="title desc">
+  <title id="title">Four parts of a data product description</title>
+  <desc id="desc">Products connect to data services through ports and to datasets. Datasets have distributions accessed through services.</desc>
+  <path fill="#ffffff" fill-rule="nonzero" d="M 0 0v 330h 824v -330Z " />
+  <g transform="translate(12 12)">
+    <path fill="none" stroke="#244eaa" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="4" transform="translate(315 53)" d="M 0 0h 165.02953252" />
+    <path fill="#244eaa" fill-rule="nonzero" transform="translate(469.025225447 47.185657563)" d="M 0 0m 0 11.628684873l 15.974774553 -5.814342437l -15.974774553 -5.814342437" />
+    <g transform="translate(371.76476626 25.303710934)">
+      <g transform="translate(3 3)">
+        <g>
+          <path fill="#ffffff" fill-rule="nonzero" d="M 0 0v 18.737304688h 45.5v -18.737304688Z " />
+        </g>
+      </g>
+    </g>
+    <path fill="none" stroke="#244eaa" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="4" transform="translate(157.5 106)" d="M 0 0v 89.02953252" />
+    <path fill="#244eaa" fill-rule="nonzero" transform="translate(151.685657563 184.025225447)" d="M 0 0l 5.814342437 15.974774553l 5.814342437 -15.974774553" />
+    <g transform="translate(120.06787109 138.05822329)">
+      <g transform="translate(3 3)">
+        <path fill="#ffffff" fill-rule="nonzero" transform="translate(-2 -2)" d="M 0 0v 22.737304688h 72.864257813v -22.737304688Z " />
+        <g>
+          <path fill="#ffffff" fill-rule="nonzero" d="M 0 0v 18.737304688h 68.864257813v -18.737304688Z " />
+        </g>
+      </g>
+    </g>
+    <path fill="none" stroke="#244eaa" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="4" transform="translate(642.5 106)" d="M 0 0v 89.02953252" />
+    <path fill="#244eaa" fill-rule="nonzero" transform="translate(636.685657563 184.025225447)" d="M 0 0l 5.814342437 15.974774553l 5.814342437 -15.974774553" />
+    <g transform="translate(610.47314453 138.05822329)">
+      <g transform="translate(3 3)">
+        <path fill="#ffffff" fill-rule="nonzero" transform="translate(-2 -2)" d="M 0 0v 22.737304688h 62.053710938v -22.737304688Z " />
+        <g>
+          <path fill="#ffffff" fill-rule="nonzero" d="M 0 0v 18.737304688h 58.053710938v -18.737304688Z " />
+        </g>
+      </g>
+    </g>
+    <path fill="none" stroke="#086858" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="4" transform="translate(315 253)" d="M 0 0h 165.02953252" />
+    <path fill="#086858" fill-rule="nonzero" transform="translate(469.025225447 247.185657563)" d="M 0 0m 0 11.628684873l 15.974774553 -5.814342437l -15.974774553 -5.814342437" />
+    <g transform="translate(369.677363915 228.086914061)">
+      <g transform="translate(3 3)">
+        <g>
+          <path fill="#ffffff" fill-rule="nonzero" d="M 0 0v 18.737304688h 49.674804688v -18.737304688Z " />
+        </g>
+      </g>
+    </g>
+    <g>
+      <g>
+        <g>
+          <path fill="#ffffff" fill-rule="nonzero" d="M 0 0m 0 8.2c 0 -4.528734949 3.671265051 -8.2 8.2 -8.2h 298.6c 4.528734949 0 8.2 3.671265051 8.2 8.2v 89.6c 0 4.528734949 -3.671265051 8.2 -8.2 8.2h -298.6c -4.528734949 0 -8.2 -3.671265051 -8.2 -8.2Z " />
+          <path fill="none" stroke="#c4d3df" stroke-width="1.6" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="4" d="M 0 0m 8.2 0h 298.6c 4.528734949 0 8.2 3.671265051 8.2 8.2v 89.6c 0 4.528734949 -3.671265051 8.2 -8.2 8.2h -298.6c -4.528734949 0 -8.2 -3.671265051 -8.2 -8.2v -89.6c 0 -4.528734949 3.671265051 -8.2 8.2 -8.2" />
+          <g>
+            <path fill="#eaf1ff" fill-rule="nonzero" d="M 0 0m 0 9c 0 -4.970562748 4.029437252 -9 9 -9h 297c 4.970562748 0 9 4.029437252 9 9v 41h -315Z " />
+            <path fill="#c4d3df" fill-rule="nonzero" d="M 0 0m 315 49.5v 1h -315v -1Z " />
+          </g>
+        </g>
+      </g>
+    </g>
+    <g transform="translate(485)">
+      <g>
+        <g>
+          <path fill="#ffffff" fill-rule="nonzero" d="M 0 0m 0 8.2c 0 -4.528734949 3.671265051 -8.2 8.2 -8.2h 298.6c 4.528734949 0 8.2 3.671265051 8.2 8.2v 89.6c 0 4.528734949 -3.671265051 8.2 -8.2 8.2h -298.6c -4.528734949 0 -8.2 -3.671265051 -8.2 -8.2Z " />
+          <path fill="none" stroke="#c4d3df" stroke-width="1.6" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="4" d="M 0 0m 8.2 0h 298.6c 4.528734949 0 8.2 3.671265051 8.2 8.2v 89.6c 0 4.528734949 -3.671265051 8.2 -8.2 8.2h -298.6c -4.528734949 0 -8.2 -3.671265051 -8.2 -8.2v -89.6c 0 -4.528734949 3.671265051 -8.2 8.2 -8.2" />
+          <g>
+            <path fill="#e3f5f1" fill-rule="nonzero" d="M 0 0m 0 9c 0 -4.970562748 4.029437252 -9 9 -9h 297c 4.970562748 0 9 4.029437252 9 9v 41h -315Z " />
+            <path fill="#c4d3df" fill-rule="nonzero" d="M 0 0m 315 49.5v 1h -315v -1Z " />
+          </g>
+        </g>
+      </g>
+    </g>
+    <g transform="translate(0 200)">
+      <g>
+        <g>
+          <path fill="#ffffff" fill-rule="nonzero" d="M 0 0m 0 8.2c 0 -4.528734949 3.671265051 -8.2 8.2 -8.2h 298.6c 4.528734949 0 8.2 3.671265051 8.2 8.2v 89.6c 0 4.528734949 -3.671265051 8.2 -8.2 8.2h -298.6c -4.528734949 0 -8.2 -3.671265051 -8.2 -8.2Z " />
+          <path fill="none" stroke="#c4d3df" stroke-width="1.6" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="4" d="M 0 0m 8.2 0h 298.6c 4.528734949 0 8.2 3.671265051 8.2 8.2v 89.6c 0 4.528734949 -3.671265051 8.2 -8.2 8.2h -298.6c -4.528734949 0 -8.2 -3.671265051 -8.2 -8.2v -89.6c 0 -4.528734949 3.671265051 -8.2 8.2 -8.2" />
+          <g>
+            <path fill="#e3f5f1" fill-rule="nonzero" d="M 0 0m 0 9c 0 -4.970562748 4.029437252 -9 9 -9h 297c 4.970562748 0 9 4.029437252 9 9v 41h -315Z " />
+            <path fill="#c4d3df" fill-rule="nonzero" d="M 0 0m 315 49.5v 1h -315v -1Z " />
+          </g>
+        </g>
+      </g>
+    </g>
+    <g transform="translate(485 200)">
+      <g>
+        <g>
+          <path fill="#ffffff" fill-rule="nonzero" d="M 0 0m 0 8.2c 0 -4.528734949 3.671265051 -8.2 8.2 -8.2h 298.6c 4.528734949 0 8.2 3.671265051 8.2 8.2v 89.6c 0 4.528734949 -3.671265051 8.2 -8.2 8.2h -298.6c -4.528734949 0 -8.2 -3.671265051 -8.2 -8.2Z " />
+          <path fill="none" stroke="#c4d3df" stroke-width="1.6" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="4" d="M 0 0m 8.2 0h 298.6c 4.528734949 0 8.2 3.671265051 8.2 8.2v 89.6c 0 4.528734949 -3.671265051 8.2 -8.2 8.2h -298.6c -4.528734949 0 -8.2 -3.671265051 -8.2 -8.2v -89.6c 0 -4.528734949 3.671265051 -8.2 8.2 -8.2" />
+          <g>
+            <path fill="#e3f5f1" fill-rule="nonzero" d="M 0 0m 0 9c 0 -4.970562748 4.029437252 -9 9 -9h 297c 4.970562748 0 9 4.029437252 9 9v 41h -315Z " />
+            <path fill="#c4d3df" fill-rule="nonzero" d="M 0 0m 315 49.5v 1h -315v -1Z " />
+          </g>
+        </g>
+      </g>
+    </g>
+  </g>
+  <g font-family="Arial, Liberation Sans, sans-serif">
+    <text x="390.76" y="55.04" font-size="15" fill="#244eaa" font-weight="bold">ports</text>
+    <text x="139.07" y="167.80" font-size="15" fill="#244eaa" font-weight="bold">datasets</text>
+    <text x="629.47" y="167.80" font-size="15" fill="#244eaa" font-weight="bold">access</text>
+    <text x="388.68" y="257.82" font-size="15" fill="#086858" font-weight="bold">forms</text>
+    <text x="28.00" y="44.52" font-size="21" fill="#244eaa" font-weight="bold">Data Product</text>
+    <text x="294.32" y="42.37" font-size="15" fill="#244eaa">01</text>
+    <text x="28.00" y="97.16" font-size="20" fill="#192f48">What is it for?</text>
+    <text x="513.00" y="44.52" font-size="21" fill="#086858" font-weight="bold">Data Service</text>
+    <text x="779.32" y="42.37" font-size="15" fill="#086858">02</text>
+    <text x="513.00" y="97.16" font-size="20" fill="#192f48">How do I exchange it?</text>
+    <text x="28.00" y="244.52" font-size="21" fill="#086858" font-weight="bold">Dataset</text>
+    <text x="294.32" y="242.37" font-size="15" fill="#086858">03</text>
+    <text x="28.00" y="297.16" font-size="20" fill="#192f48">What does it mean?</text>
+    <text x="513.00" y="244.52" font-size="21" fill="#086858" font-weight="bold">Distribution</text>
+    <text x="779.32" y="242.37" font-size="15" fill="#086858">04</text>
+    <text x="513.00" y="297.16" font-size="20" fill="#192f48">In which form?</text>
+  </g>
 </svg>
