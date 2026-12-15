@@ -1,9 +1,8 @@
 name: GraphArch GitHub Pages
 
-# GraphArch's only deployment: the complete review publication on the default
-# GitHub Pages domain, next to the unchanged production website, until it is a
-# verified like-for-like replacement. Only trusted develop code executes;
-# selected branch/PR sources are Git blobs.
+# Publish the GraphArch artifact through GitHub Pages at ekgf.org/dprod/.
+# Only trusted develop code executes; selected branch/PR sources are Git blobs.
+
 on:
   push:
     branches: [develop]
