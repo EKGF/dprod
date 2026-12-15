@@ -64,9 +64,9 @@ class GrapharchCITests(unittest.TestCase):
         text = PAGES.read_text()
         smoke = text.split('- name: Verify the public specifications and provenance', 1)[1]
         self.assertNotIn('token', smoke.lower())
-        self.assertIn('https://ekgf.github.io/dprod/publication-build.json', smoke)
+        self.assertIn('https://ekgf.org/dprod/publication-build.json', smoke)
         self.assertIn('r["config_commit"] == sys.argv[1]', smoke)
-        self.assertIn('scripts/verify_publication_site.py --base-url https://ekgf.github.io', smoke)
+        self.assertIn('scripts/verify_publication_site.py --base-url https://ekgf.org', smoke)
         verifier = (ROOT / 'scripts/verify_publication_site.py').read_text()
         self.assertIn('response.status != 200', verifier)
         self.assertIn("provenance['content']['commit']", verifier)
