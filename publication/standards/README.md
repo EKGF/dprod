@@ -68,3 +68,21 @@ the verification report and exported documentation KG. These are review
 artifacts; the workflow does not promote either edition to an approved OMG
 publication. The GraphArch showcase publishes the matching editions through its
 normal website build.
+
+## Editing the diagrams
+
+The information model, data contract model and project site's Core Concepts
+overview share [Typst and Fletcher sources](../diagrams/). Edit the relevant
+`.typ` file and use `style.typ` for shared styles. From the repository root,
+with Typst 0.15.1 and Arial installed, run
+
+```sh
+python publication/diagrams/render.py
+python publication/diagrams/render.py --check
+python -m unittest discover -s tests -p test_diagrams.py
+```
+
+Typst downloads Fletcher 0.6.0 on first use. The exporter uses Typst's label
+positions to keep text selectable in the standalone SVGs. Commit the generated
+SVGs alongside the sources. GraphArch and ReSpec read the checked-in figures.
+The model retains its published filename `assets/DPROD.drawio.svg`.
