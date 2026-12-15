@@ -23,7 +23,7 @@ REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
 ONTOLOGY_FILE = REPOSITORY_ROOT / "ontology" / "dprod" / "dprod-ontology.ttl"
 SPEC_TEMPLATE = REPOSITORY_ROOT / "respec" / "template.html"
 ARCHIVE_SPEC = (
-    REPOSITORY_ROOT / "site" / "public" / "spec" / "archive" / "1.0" / "index.html"
+    REPOSITORY_ROOT / "archive" / "spec-1.0" / "index.html"
 )
 ONTOLOGY_IRI = URIRef("https://ekgf.org/dprod/spec/develop/")
 ISO_DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")

@@ -23,7 +23,7 @@ from pathlib import Path
 REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
 SPEC_TEMPLATE = REPOSITORY_ROOT / "respec" / "template.html"
 ARCHIVE_SPEC = (
-    REPOSITORY_ROOT / "site" / "public" / "spec" / "archive" / "1.0" / "index.html"
+    REPOSITORY_ROOT / "archive" / "spec-1.0" / "index.html"
 )
 
 #: Hosts and paths known not to resolve.

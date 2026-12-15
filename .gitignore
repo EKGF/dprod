@@ -5,12 +5,6 @@ __pypackages__/
 .envrc
 .direnv/
 dist/
-# Next.js marketing site (site/)
-site/node_modules/
-site/.next/
-site/public/spec/**
-!site/public/spec/archive/
-!site/public/spec/archive/**
 poetry.lock
 .DS_Store
 .texpadtmp
