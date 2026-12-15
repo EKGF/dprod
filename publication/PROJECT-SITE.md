@@ -109,12 +109,11 @@ a frozen approved release. Each contracts profile is published as
 Selected PR directories are fully included locally, with no remote deployment
 redirects. Closing a PR removes it from the next assembled site's inventory.
 
-CI deploys only the GitHub Pages review site; GraphArch never deploys to the
-production host. The production Next.js publication (`site/`, its Vercel Git
-integration and `vercel-branch-domains.yml`) remains the production publisher
-until a separately verified like-for-like cutover, so only one publisher owns
-production. Root-domain sitemap integration and the branded 404 page remain
-separate work.
+CI deploys the site to GitHub Pages; GraphArch never deploys to a production host
+itself. The ekgf.org apex is published by `EKGF/ekgf.github.io`, which serves
+this repository's Pages site under `/dprod/`. The former Next.js publication
+(`site/`) and its Vercel integration have been retired. Root-domain sitemap
+integration and the branded 404 page remain separate work.
 
 ## Independent GitHub Pages review site
 
@@ -122,8 +121,7 @@ separate work.
 assembly at <https://ekgf.github.io/dprod/>. It installs GraphArch with the
 GraphArch action step `uses: EKGF/grapharch@<release commit> # v<version>`
 (`mode: install`); no branch or PR build code runs. `github-pages.json` supplies only hosting metadata. The ReSpec
-and production website workflows remain active in parallel, with no production
-cutover.
+workflow remains active in parallel.
 
 The Pages upload contains the contents of the mounted `static/dprod` directory:
 GitHub supplies `/dprod/`, so it must not be nested a second time. The generated

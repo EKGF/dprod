@@ -1,7 +1,6 @@
 name: build-and-deploy
 
-# The spec is published via the Vercel site (ekgf.org/dprod); the former
-# GitHub Pages deployment is retired. This workflow only verifies that the
+# The spec is published through the GitHub Pages site (ekgf.org/dprod). This workflow only verifies that the
 # repository policy holds and the spec generator still builds.
 
 on:

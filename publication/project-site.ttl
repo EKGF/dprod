@@ -27,7 +27,7 @@
     ga:headerLink <urn:dprod:project-site:specification> .
 
 # DPROD identity over the EKGF project theme: the ekgf.org/dprod palette
-# (site/src/app/globals.css: primary hsl(233 48% 48%), foreground rgba(1,1,1,.8)).
+# (primary hsl(233 48% 48%), foreground rgba(1,1,1,.8)).
 <urn:dprod:project-site:theme> a ga:Theme ;
     rdfs:label "DPROD project website" ;
     ga:baseTheme ga:EkgfProjectTheme ;
@@ -36,7 +36,7 @@
     ga:mutedColor "#71717a" ;
     ga:ruleColor "#e4e4e7" .
 
-# Footer of ekgf.org/dprod (site/src/components/Footer.tsx).
+# Footer of ekgf.org/dprod.
 <urn:dprod:project-site:footer> a ga:SiteFooter ;
     ga:footerGroup <urn:dprod:project-site:footer:about>,
         <urn:dprod:project-site:footer:navigate>,
