@@ -18,11 +18,6 @@ from contract_sections import (
 
 
 def detect_branch() -> str:
-    # Vercel exposes the branch directly; fall back to a local git call so
-    # local builds render a sensible "Commit history" link too.
-    env_branch = os.environ.get("VERCEL_GIT_COMMIT_REF")
-    if env_branch:
-        return env_branch
     try:
         result = subprocess.run(
             ["git", "rev-parse", "--abbrev-ref", "HEAD"],
