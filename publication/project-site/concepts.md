@@ -21,7 +21,7 @@ grapharch:
     data-mesh-implementation: {name: network, tone: primary}
     data-marketplaces: {name: store, tone: accent}
     multi-cloud-integration: {name: cloud, tone: primary}
-    data-governance-compliance: {name: shield, tone: accent}
+    data-governance--compliance: {name: shield, tone: accent}
 ---
 
 Model
