@@ -56,3 +56,5 @@ jobs:
           --generator-revision "${{ steps.grapharch.outputs.revision }}"
           --skip-pull-request-previews
           --output output/publication-build
+      - name: Verify the generated specification and legal notices
+        run: python tests/check_publication.py output/publication-build/publications/develop

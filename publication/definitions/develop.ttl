@@ -1503,11 +1503,11 @@ doc:overview-profile ga:placement <urn:dprod-showcase:placement:overview:standar
 @prefix sh: <http://www.w3.org/ns/shacl#> .
 @prefix prof: <http://www.w3.org/ns/dx/prof/> .
 
-# Legal notices from the content commit's ReSpec template.
+# The HTML specification and both draft PDFs share one legal disclosure.
 doc:project ga:collector <urn:dprod-showcase:source:legal-preamble> .
 <urn:dprod-showcase:source:legal-preamble> a ga:CollectorUse ;
     ga:collectorType ga:HtmlPreambleCollector ;
-    ga:source "respec/template.html" ; ga:sourcePath "respec/template.html" ;
+    ga:source "publication/standards/legal.html" ; ga:sourcePath "publication/standards/legal.html" ;
     ga:fragment <urn:dprod-showcase:legal-preamble> ;
     ga:includedIn doc:scope .
 doc:specification ga:notice doc:legal-notice .

@@ -5,18 +5,30 @@ publication definition is `project-site.ttl`. GraphArch generates static HTML,
 CSS and small navigation scripts. The content repo does not need JSX, React,
 Tailwind, or a JavaScript application build to generate these pages.
 
+## Build the publication
+
+Use a clean checkout of a commit available on GitHub, with the Python
+dependencies from `requirements.txt`. Set `GRAPHARCH` to the GraphArch binary
+path. Set `VERSION` to its release number without the leading `v` and
+`REVISION` to the full source commit reported by `grapharch --version`.
+The following commands reproduce the pull request build without deploying.
+
 ```sh
 python scripts/central_publications.py \
   --manifest publication/publications.json \
-  --grapharch /path/to/the/pinned/grapharch \
-  --output output/central-publications
+  --hosting-profile publication/github-pages.json \
+  --grapharch "$GRAPHARCH" \
+  --generator-version "$VERSION" \
+  --generator-revision "$REVISION" \
+  --skip-pull-request-previews \
+  --output output/publication-build
+python tests/check_publication.py output/publication-build/publications/develop
 ```
 
 `publications.json` on the leading branch owns the selected refs, labels,
-publication status, path prefixes and one exact GraphArch revision. The leading
-branch is `develop` here; the manifest can choose another branch for another
-project. GitHub discovery needs repository pull-request read access; it queries
-no deployment platform. Rendering does not receive that credential.
+publication status and path prefixes. The leading branch is `develop`.
+GitHub discovery needs read access to the selected sources. The document
+renderer receives no discovery credential.
 
 Every selected source is rebuilt using that one engine. The website, each
 specification, its PDFs and its native data artifacts are assembled into one
@@ -35,7 +47,6 @@ The initial content was transcribed from the current public project pages on
 `1979af85577492a1e022f30fbe1b010c837d5b29`). Page text, links, lists and code
 examples are retained. JSON and citation fences have explicit language metadata;
 timeline status/date separators and the community contact link are normalized.
-The source Next.js files remain in place until the pilot is reviewed.
 
 The source-owned pages include home, why, concepts, adopt and roadmap. The
 central build resolves selected branch and PR heads once, records their exact
@@ -86,7 +97,7 @@ uses the trusted leading-branch serializer with each source's ontology namespace
 it does not fetch ontology imports. Original RDF files are retained byte for
 byte alongside derived JSON-LD/RDF/XML forms.
 
-Updating the single GraphArch pin deliberately rerenders all selected sources.
+Each build renders all selected sources with the same GraphArch release.
 Historical source semantics are not rewritten or renamed. Rebuilds produce a
 new build record; this workflow does not claim byte-identical historical HTML or
 that a freshly generated old-source publication is an approved new standard.
@@ -115,19 +126,12 @@ this repository's Pages site under `/dprod/`. The former Next.js publication
 (`site/`) and its Vercel integration have been retired. Root-domain sitemap
 integration and the branded 404 page remain separate work.
 
-## Independent GitHub Pages review site
+## GitHub Pages artifact
 
-`.github/workflows/grapharch.yml` publishes the same complete selected-source
-assembly at <https://ekgf.github.io/dprod/>. It installs GraphArch with the
-GraphArch action step `uses: EKGF/grapharch@<release commit> # v<version>`
-(`mode: install`); no branch or PR build code runs. `github-pages.json` supplies only hosting metadata. The ReSpec
-workflow remains active in parallel.
-
-The Pages upload contains the contents of the mounted `static/dprod` directory:
-GitHub supplies `/dprod/`, so it must not be nested a second time. The generated
-website canonical URL and version inventory use the Pages hostname. Normative
-ontology IRIs and source specification identities remain unchanged. `.nojekyll`
-is present and `CNAME` is forbidden; this site uses the default Pages domain.
+`github-pages.json` supplies hosting metadata. The Pages upload contains
+the contents of the mounted `static/dprod` directory. GitHub supplies
+`/dprod/` and the public canonical URL stays `https://ekgf.org/dprod/`.
+The artifact includes `.nojekyll` and excludes `CNAME`.
 
 Pages cannot apply the package's route table (response headers, file aliases). RDF
 artifacts remain available through their explicit `.ttl`, `.jsonld`, and `.rdf`
@@ -151,11 +155,8 @@ edition's file names.
 
 ### Published generator binary
 
-The GraphArch action step in `grapharch.yml` pins one exact release by its
-commit, with the version as a comment, so that Dependabot can bump it. The
-action verifies the release checksum and source provenance before execution; it
-does not compile the generator or fall back to a source build. The build script
-requires the installed binary to report the action's version and source commit.
-The public build record retains the version, source commit and executable hash.
-Dependabot checks GitHub Actions daily; `grapharch-automerge.yml` enables
-auto-merge for its GraphArch updates, which merge once the branch rules are met.
+The Pages and pull request workflows install the latest verified GraphArch
+release using `EKGF/grapharch/.github/actions/grapharch@latest`. The build
+checks the executable's reported version and source revision against
+the action outputs. The public build record retains the version, source
+commit and executable hash.

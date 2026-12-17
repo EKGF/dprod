@@ -12,13 +12,14 @@ conformance, normative references, terms, symbols, namespaces, model,
 data contracts, vocabulary reference, and acknowledgements. The preface and
 bibliography carry draft review notes. Confirm the bibliographic editions and
 publisher text before release. Legal notices are collected from
-`respec/template.html` without rewriting their wording.
+[legal.html](legal.html) for the working draft and both PDF editions.
+The 1.0 definition reads its disclosure directly from the historical source
+on `main`. Only the disclosure is collected.
 
 The configuration includes all eight core worked examples and seven contract
 examples. Twelve examples have separate machine-readable source files; the
 other three already contain their code in their README. Contract ontology,
-profile, and constraint files are collected alongside the core RDF. The existing
-ReSpec generator remains available. GraphArch CI separately produces both draft
+profile, and constraint files are collected alongside the core RDF. GraphArch CI produces both draft
 PDF editions from the exact repository commit being verified.
 
 The specification and PDF profiles declare required section roles and
@@ -50,24 +51,11 @@ they do not freeze future edits. Imported fragment nodes also retain queryable
 
 ## CI artifacts
 
-The **GraphArch PDF editions** workflow runs for pushes to `develop` and can
-also be dispatched manually on that branch. It builds an explicitly pinned
-GraphArch source commit and gives its Git collector the exact DPROD
-`GITHUB_SHA`. It does not copy ontology content into the GraphArch repository
-or select a moving `develop` branch during the build.
-
-Each successful run uploads two separately named artifacts:
-
-- `dprod-ekgf-community-<commit>`: `dprod-ekgf-community.pdf`.
-- `dprod-omg-submission-preview-<commit>`:
-  `dprod-omg-submission-preview.pdf`.
-
-Both include a `build-provenance.json` file with the exact source and generator
-commits and the SHA-256 digest of each PDF. A third evidence artifact retains
-the verification report and exported documentation KG. These are review
-artifacts; the workflow does not promote either edition to an approved OMG
-publication. The GraphArch showcase publishes the matching editions through its
-normal website build.
+The pull request workflow builds the selected specifications and website
+without deploying. The Pages workflow retains the publication bundles,
+documentation graphs and build record. Both workflows check the generated
+working draft for broken fragments, duplicate identifiers, legal notices
+and vocabulary coverage. See [the build guide](../PROJECT-SITE.md).
 
 ## Editing the diagrams
 
@@ -84,5 +72,5 @@ python -m unittest discover -s tests -p test_diagrams.py
 
 Typst downloads Fletcher 0.6.0 on first use. The exporter uses Typst's label
 positions to keep text selectable in the standalone SVGs. Commit the generated
-SVGs alongside the sources. GraphArch and ReSpec read the checked-in figures.
+SVGs alongside the sources. GraphArch reads the checked-in figures.
 The model retains its published filename `assets/DPROD.drawio.svg`.

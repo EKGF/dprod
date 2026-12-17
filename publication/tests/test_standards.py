@@ -60,12 +60,15 @@ class StandardsTests(unittest.TestCase):
         for path in (ROOT / 'publication/standards').glob('*.md'):
             self.assertNotRegex(path.read_text(), r'<[\w-]+\.ttl>')
 
-    def test_model_uses_the_same_diagram_as_the_develop_specification(self):
-        template = (ROOT / 'respec/template.html').read_text()
-        published = re.search(r'<img alt="Information model for the Profile" src="\./([^"]+)"', template).group(1)
+    def test_model_links_the_retained_information_model(self):
+        import json
+        config = json.loads((ROOT / 'publication/publications.json').read_text())
+        draft, = (item for item in config['publications'] if item['branch'] == config['leading_branch'])
         body = (ROOT / 'publication/standards/model.md').read_text()
         selected = re.search(r'!\[Information model for the Profile\]\(([^)]+)\)', body).group(1)
-        self.assertEqual((ROOT / 'publication/standards' / selected).resolve(), ROOT / published)
+        asset = (ROOT / 'publication/standards' / selected).resolve().relative_to(ROOT)
+        self.assertIn(asset.as_posix(), draft['assets'])
+        self.assertTrue((ROOT / asset).is_file())
 
     def test_overview_diagram_has_complete_native_svg_labels(self):
         root = ET.parse(ROOT / 'assets/DPROD.drawio.svg').getroot()
