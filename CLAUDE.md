@@ -33,7 +33,7 @@ git diff --check
 - Examples under `examples/` use the simple JSON-LD context. The two contexts
   are derived by `scripts/jsonld_context.py` from each selected ontology.
   Tests expand the standalone and embedded examples using local contexts.
-- Regenerate the contracts diagram with `python scripts/contracts_diagram.py`
+- Regenerate the diagrams with `python publication/diagrams/render.py` (Typst and Fletcher; see `publication/standards/README.md`)
   from the repository root.
 
 [GraphArch publication](publication/PROJECT-SITE.md) describes the full build.

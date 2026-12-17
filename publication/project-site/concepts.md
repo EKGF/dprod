@@ -4,6 +4,7 @@ description: "The core concepts of the Data Product Ontology: Data Product, Port
 permalink: /concepts/
 nav_order: 3
 grapharch:
+  hero: landing
   subject: urn:dprod:project-site:page:concepts
   fragment: urn:dprod:content:concepts
   fragments:
@@ -30,7 +31,12 @@ Model
 
 The building blocks of every DPROD description. Each concept links to its normative definition in the specification.
 
+<figure markdown>
+
 ![The DPROD model connects products, services, datasets, and distributions.](assets/dprod-overview-model.svg)
+
+<figcaption>DPROD uses DCAT data services as input and output ports.</figcaption>
+</figure>
 
 ### Data Product
 

@@ -56,3 +56,21 @@ without deploying. The Pages workflow retains the publication bundles,
 documentation graphs and build record. Both workflows check the generated
 working draft for broken fragments, duplicate identifiers, legal notices
 and vocabulary coverage. See [the build guide](../PROJECT-SITE.md).
+
+## Editing the diagrams
+
+The information model, data contract model and project site's Core Concepts
+overview share [Typst and Fletcher sources](../diagrams/). Edit the relevant
+`.typ` file and use `style.typ` for shared styles. From the repository root,
+with Typst 0.15.1 and Arial installed, run
+
+```sh
+python publication/diagrams/render.py
+python publication/diagrams/render.py --check
+python -m unittest discover -s tests -p test_diagrams.py
+```
+
+Typst downloads Fletcher 0.6.0 on first use. The exporter uses Typst's label
+positions to keep text selectable in the standalone SVGs. Commit the generated
+SVGs alongside the sources. GraphArch reads the checked-in figures.
+The model retains its published filename `assets/DPROD.drawio.svg`.

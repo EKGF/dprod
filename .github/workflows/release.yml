@@ -1,0 +1,21 @@
+name: Release
+# Every push to develop whose "build-and-deploy" workflow passes becomes the next patch
+# release, through the shared EKGF workflow (EKGF/.github, release.yml).
+on:
+  workflow_run:
+    workflows: ["build-and-deploy"]
+    types: [completed]
+    branches: [develop]
+permissions: {}
+jobs:
+  release:
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
+    uses: EKGF/.github/.github/workflows/release.yml@main
+    permissions:
+      contents: write
+      actions: write
+      id-token: write
+    with:
+      assets: |
+        ontology/**/*.ttl
+        dprod-contracts/*.ttl
