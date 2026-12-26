@@ -1803,3 +1803,102 @@ doc:rdf-all a ga:Target ; ga:renderer ga:RdfRenderer ;
 doc:specification ga:conformanceLanguage ga:Bcp14 .
 doc:pdf ga:conformanceLanguage ga:Bcp14 .
 doc:omg-pdf ga:conformanceLanguage ga:Bcp14 .
+
+# The versions of the specification, all built with the definitions of this
+# branch: the frozen release, this branch, and each open pull request.
+doc:project ga:contentRevision <urn:dprod:release>, <urn:dprod:draft>, ga:OpenPullRequests .
+<urn:dprod:release> a ga:ContentRevision ;
+    ga:gitRef "main" ; ga:definitions "publication/definitions/main.ttl" ;
+    ga:thisVersion <https://ekgf.org/dprod/spec/main/> ;
+    ga:routeAlias "/spec/archive/1.0/" ; ga:order 1 ;
+    dct:title "DPROD 1.0 (Beta)" ; ga:publicationStatus "Frozen · Normative" ;
+    dct:description "The frozen DPROD 1.0 beta baseline published by OMG. Never rebuilt." ;
+    ga:iconName "archive" ; ga:iconTone "accent" .
+<urn:dprod:draft> a ga:ContentRevision ;
+    ga:gitRef "develop" ;
+    ga:thisVersion <https://ekgf.org/dprod/spec/develop/> ;
+    ga:routeAlias "/spec/" ; ga:order 2 ;
+    dct:title "Develop (latest)" ; ga:publicationStatus "Production" ;
+    dct:description "The current working draft on the develop branch." ;
+    ga:iconName "circle-check" ; ga:iconTone "primary" .
+
+# Addresses that others use. Each version has its RDF files beside its page
+# and in rdf/, and its earlier address specification/ leads to that page.
+doc:specification ga:routeAlias "specification/" .
+doc:rdf-shapes-source ga:routeAlias "./" .
+doc:rdf-profile-source ga:routeAlias "./" .
+doc:rdf-contracts-source ga:routeAlias "./" .
+doc:rdf-contracts-shapes-source ga:routeAlias "./" .
+doc:rdf-contracts-profile-source ga:routeAlias "./" .
+doc:rdf-shapes ga:routeAlias "./" .
+doc:rdf-all ga:routeAlias "./" .
+# Other repositories read the ontology at https://ekgf.org/dprod/dprod.ttl.
+doc:rdf-ontology-source ga:routeAlias "./", "/" .
+doc:rdf-ontology ga:routeAlias "./", "/" .
+
+# The addresses of the profile IRIs.
+doc:project ga:target doc:rdf-profile-index, doc:rdf-contracts-profile-index .
+doc:rdf-profile-index a ga:Target ; ga:renderer ga:RdfRenderer ;
+    ga:destination "profile" ; ga:slug "index" ;
+    ga:rdfSource <urn:dprod-showcase:source:profile:rdf> ;
+    ga:rdfFormat ga:SourceTextFormat ;
+    ga:routeAlias "specification/profile/" .
+doc:rdf-contracts-profile-index a ga:Target ; ga:renderer ga:RdfRenderer ;
+    ga:destination "contracts/profile" ; ga:slug "index" ;
+    ga:rdfSource <urn:dprod-showcase:source:contracts-profile:rdf> ;
+    ga:rdfFormat ga:SourceTextFormat ;
+    ga:routeAlias "specification/contracts/profile/" .
+
+# The JSON-LD contexts. scripts/jsonld_contexts.py writes those of this
+# branch. Those of the release are frozen, and are here because its branch
+# does not have them.
+doc:project ga:collector <urn:dprod-showcase:source:context>,
+        <urn:dprod-showcase:source:simple-context>,
+        <urn:dprod-showcase:source:release-context>,
+        <urn:dprod-showcase:source:release-simple-context> ;
+    ga:target doc:context, doc:simple-context,
+        doc:release-context, doc:release-simple-context .
+<urn:dprod-showcase:source:context> a ga:CollectorUse ;
+    ga:collectorType ga:RdfFileCollector ;
+    ga:sourcePath "publication/contexts/dprod-context.jsonld" ; ga:source "publication/contexts/dprod-context.jsonld" .
+doc:context a ga:Target ; ga:renderer ga:RdfRenderer ;
+    ga:destination "rdf" ; ga:slug "dprod-context" ;
+    ga:rdfSource <urn:dprod-showcase:source:context> ;
+    ga:rdfFormat ga:SourceTextFormat ;
+    ga:routeAlias "./", "specification/" .
+<urn:dprod-showcase:source:simple-context> a ga:CollectorUse ;
+    ga:collectorType ga:RdfFileCollector ;
+    ga:sourcePath "publication/contexts/dprod-simple.jsonld" ; ga:source "publication/contexts/dprod-simple.jsonld" .
+doc:simple-context a ga:Target ; ga:renderer ga:RdfRenderer ;
+    ga:destination "rdf" ; ga:slug "dprod-simple" ;
+    ga:rdfSource <urn:dprod-showcase:source:simple-context> ;
+    ga:rdfFormat ga:SourceTextFormat ;
+    ga:routeAlias "./", "specification/" .
+<urn:dprod-showcase:source:release-context> a ga:CollectorUse ;
+    ga:collectorType ga:RdfFileCollector ;
+    ga:sourcePath "publication/contexts/1.0/dprod-context.jsonld" ; ga:source "publication/contexts/1.0/dprod-context.jsonld" .
+doc:release-context a ga:Target ; ga:renderer ga:RdfRenderer ;
+    ga:destination "contexts/1.0" ; ga:slug "dprod-context" ;
+    ga:rdfSource <urn:dprod-showcase:source:release-context> ;
+    ga:rdfFormat ga:SourceTextFormat ;
+    ga:contentRevision <urn:dprod:draft> ;
+    ga:routeAlias "/spec/main/", "/spec/main/specification/",
+        "/spec/archive/1.0/", "/spec/archive/1.0/specification/" .
+<urn:dprod-showcase:source:release-simple-context> a ga:CollectorUse ;
+    ga:collectorType ga:RdfFileCollector ;
+    ga:sourcePath "publication/contexts/1.0/dprod-simple.jsonld" ; ga:source "publication/contexts/1.0/dprod-simple.jsonld" .
+doc:release-simple-context a ga:Target ; ga:renderer ga:RdfRenderer ;
+    ga:destination "contexts/1.0" ; ga:slug "dprod-simple" ;
+    ga:rdfSource <urn:dprod-showcase:source:release-simple-context> ;
+    ga:rdfFormat ga:SourceTextFormat ;
+    ga:contentRevision <urn:dprod:draft> ;
+    ga:routeAlias "/spec/main/", "/spec/main/specification/",
+        "/spec/archive/1.0/", "/spec/archive/1.0/specification/" .
+
+# The model keeps the file name that publication/standards/README.md promises.
+doc:project ga:collector <urn:dprod-showcase:source:model-image> .
+<urn:dprod-showcase:source:model-image> a ga:CollectorUse ;
+    ga:collectorType ga:ImageCollector ;
+    ga:sourcePath "assets/DPROD.drawio.svg" ; ga:source "assets/DPROD.drawio.svg" ;
+    ga:asset doc:model-image .
+doc:model-image ga:routeAlias "assets/DPROD.drawio.svg" .

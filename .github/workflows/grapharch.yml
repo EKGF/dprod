@@ -37,52 +37,39 @@ jobs:
       - uses: actions/checkout@v7
         with:
           ref: develop
+          fetch-depth: 0
           persist-credentials: false
       - name: Read the controlling configuration revision
         id: config
         run: |
           if revision="$(git rev-parse HEAD)"; then :; else exit 1; fi
           if printf 'revision=%s\n' "$revision" >> "$GITHUB_OUTPUT"; then :; else exit 1; fi
-      # Resolve the latest published generator through the moving shared action.
-      - name: Install the latest GraphArch release
-        id: grapharch
-        uses: EKGF/grapharch/.github/actions/grapharch@latest
-        with:
-          mode: install
       - uses: actions/setup-python@v7
         with:
           python-version: '3.13'
           cache: pip
-      - name: Install trusted source serialization dependencies
+      - name: Install the dependencies of the checks
         run: pip install -r requirements.txt
-      - name: Verify publication and Pages boundaries
+      - name: Verify the publication definitions
         run: python -m unittest discover -s tests -p 'test_*grapharch*.py'
-      - name: Verify central assembly
-        run: python -m unittest discover -s tests -p test_central_publications.py
-      - name: Rebuild every selected source for the independent Pages site
+      # The website and every version of the specification. Selected branches
+      # and pull requests are read as Git blobs; none of their code runs.
+      - name: Build with the latest GraphArch release
+        uses: EKGF/grapharch/.github/actions/grapharch@latest
         env:
           GITHUB_TOKEN: ${{ github.token }}
-        run: >-
-          python scripts/central_publications.py
-          --manifest publication/publications.json
-          --hosting-profile publication/github-pages.json
-          --grapharch "${{ steps.grapharch.outputs.binary-path }}"
-          --generator-version "${{ steps.grapharch.outputs.version }}"
-          --generator-revision "${{ steps.grapharch.outputs.revision }}"
-          --output output/grapharch-pages
-      - name: Upload site contents under the host-owned /dprod/ prefix
-        uses: actions/upload-pages-artifact@v4
         with:
-          path: output/grapharch-pages/deployment/static/dprod
-      - name: Retain source graphs, PDFs, website build and provenance
+          mode: build
+          output: output/grapharch
+          uml-renderer: 'false'
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: output/grapharch/site
+      - name: Retain the documentation graph
         uses: actions/upload-artifact@v7
         with:
-          name: grapharch-pages-evidence-${{ github.run_id }}
-          path: |
-            output/grapharch-pages/publications/
-            output/grapharch-pages/website/
-            output/grapharch-pages/publication-build.json
-          include-hidden-files: true
+          name: grapharch-documentation-graph-${{ github.run_id }}
+          path: output/grapharch/*.nq
           if-no-files-found: error
 
   deploy:
@@ -103,8 +90,8 @@ jobs:
         with:
           ref: ${{ needs.build.outputs.revision }}
           persist-credentials: false
-      - name: Verify the public specifications and provenance
-        run: |
-          if curl --fail --silent --show-error https://ekgf.org/dprod/publication-build.json --output /tmp/pages-publication-build.json; then :; else exit 1; fi
-          if python3 -c 'import json,sys; r=json.load(open("/tmp/pages-publication-build.json")); assert r["config_commit"] == sys.argv[1], "Pages serves a stale configuration revision"' "${{ needs.build.outputs.revision }}"; then :; else exit 1; fi
-          if python3 scripts/verify_publication_site.py --base-url https://ekgf.org --record /tmp/pages-publication-build.json; then :; else exit 1; fi
+      - name: Verify the public website and specifications
+        run: >-
+          python3 scripts/verify_publication_site.py
+          --base-url https://ekgf.org/dprod/
+          --revision "${{ needs.build.outputs.revision }}"

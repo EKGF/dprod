@@ -810,3 +810,11 @@ doc:rdf-all a ga:Target ; ga:renderer ga:RdfRenderer ;
 # (RFC 2119, RFC 8174); GraphArch styles their uppercase keywords.
 doc:specification ga:conformanceLanguage ga:Bcp14 .
 doc:pdf ga:conformanceLanguage ga:Bcp14 .
+
+# Earlier addresses, as in develop.ttl.
+doc:specification ga:routeAlias "specification/" .
+doc:rdf-ontology-source ga:routeAlias "./" .
+doc:rdf-shapes-source ga:routeAlias "./" .
+doc:rdf-ontology ga:routeAlias "./" .
+doc:rdf-shapes ga:routeAlias "./" .
+doc:rdf-all ga:routeAlias "./" .

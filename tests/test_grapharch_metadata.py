@@ -76,18 +76,7 @@ class GrapharchMetadataTests(unittest.TestCase):
     def test_rows_link_artifacts_of_the_same_build_relative_to_the_publication(self):
         # Hosts are deployment configuration. A row link into the deployment
         # stays relative, so it resolves wherever the bundle is published.
-        import subprocess
-        import sys
-        import tempfile
-        sys.path.insert(0, str(ROOT / 'scripts'))
-        from central_publications import DERIVED_RESOURCES
-        from publication_resources import serialize
         graph = Graph().parse(ROOT / 'publication/definitions/develop.ttl')
-        revision = subprocess.check_output(['git', '-C', str(ROOT), 'rev-parse', 'HEAD'], text=True).strip()
-        with tempfile.TemporaryDirectory() as temporary:
-            native = serialize(ROOT, {'source_commit': revision}, Path(temporary),
-                               (ROOT / 'publication/definitions/develop.ttl').read_bytes())
-        bundle = set(native) | set(DERIVED_RESOURCES)
         self.assertEqual(str(graph.value(DOC.specification, GA.destination)), 'specification')
         extensions = {GA.SourceTextFormat: 'ttl', GA.TurtleFormat: 'ttl',
                       GA.JsonLdFormat: 'jsonld', GA.RdfXmlFormat: 'rdf'}
@@ -95,7 +84,8 @@ class GrapharchMetadataTests(unittest.TestCase):
         for target in graph.objects(DOC.project, GA.target):
             if graph.value(target, GA.renderer) != GA.RdfRenderer:
                 continue
-            self.assertEqual(str(graph.value(target, GA.destination)), 'rdf')
+            if str(graph.value(target, GA.destination)) != 'rdf':
+                continue
             slug = str(graph.value(target, GA.slug))
             declared |= {f'{slug}.{extensions[f]}' for f in graph.objects(target, GA.rdfFormat)}
         downloads = 0
@@ -104,16 +94,14 @@ class GrapharchMetadataTests(unittest.TestCase):
                 self.assertNotRegex(href, r'^https://(ekgf\.org|ekgf\.github\.io)/dprod/', href)
                 if href.endswith(('.ttl', '.jsonld', '.rdf')):
                     # GraphArch RDF renderer targets publish each file in the
-                    # rdf/ sibling of the specification; the build copies it
-                    # to the bundle root.
+                    # rdf/ sibling of the specification.
                     self.assertTrue(href.startswith('../rdf/'), href)
                     name = href[len('../rdf/'):]
                     self.assertNotIn('/', name, href)
                     self.assertIn(name, declared, href)
-                    self.assertIn(name, bundle, href)
                     downloads += 1
         self.assertEqual(downloads, 13)
-        self.assertEqual(len(declared), 13)
+        self.assertEqual(len(declared), 15)
 
     def test_product_logo_is_a_retained_source_asset_separate_from_authority(self):
         graph = Graph().parse(ROOT / 'publication/definitions/develop.ttl')

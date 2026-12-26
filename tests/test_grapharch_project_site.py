@@ -1,6 +1,5 @@
 """The project-site pilot is authored content, not another web application."""
 import pathlib
-import json
 import re
 import unittest
 
@@ -33,16 +32,6 @@ class ProjectSiteTests(unittest.TestCase):
         self.assertIn('ga:url "spec-versions/"', configuration)
         # The publication URL is hosting configuration, supplied per build.
         self.assertNotIn('thisVersion', configuration)
-        manifest = json.loads((ROOT / 'publication/publications.json').read_text())
-        self.assertEqual(manifest['pull_requests']['exclude_branch_prefixes'], ['dependabot/'])
-        self.assertEqual(manifest['publications'][0]['label'], 'DPROD 1.0 (Beta)')
-
-    def test_ci_retains_a_static_project_preview(self):
-        workflow = (ROOT / ".github" / "workflows" / "grapharch.yml").read_text()
-        self.assertIn("Rebuild every selected source", workflow)
-        self.assertIn("--manifest publication/publications.json", workflow)
-        self.assertIn("output/grapharch-pages/website/", workflow)
-        self.assertIn("include-hidden-files: true", workflow)
 
     def test_concepts_pairs_the_introduction_with_its_figure(self):
         source = (CONTENT / "concepts.md").read_text()
