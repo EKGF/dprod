@@ -44,6 +44,10 @@ jobs:
         run: |
           if revision="$(git rev-parse HEAD)"; then :; else exit 1; fi
           if printf 'revision=%s\n' "$revision" >> "$GITHUB_OUTPUT"; then :; else exit 1; fi
+      # GraphArch names the PDFs of every version except the default branch's
+      # after the version. Not every event says which branch that is.
+      - name: Say which branch is the default one
+        run: git remote set-head origin develop
       - uses: actions/setup-python@v7
         with:
           python-version: '3.13'

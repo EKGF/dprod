@@ -41,6 +41,10 @@ class GrapharchCITests(unittest.TestCase):
         self.assertIn('path: output/grapharch/site', text)
         self.assertNotIn('secrets.', text)
 
+    def test_the_published_build_knows_the_default_branch(self):
+        text = PAGES.read_text()
+        self.assertLess(text.index('run: git remote set-head origin develop\n'), text.index('mode: build\n'))
+
     def test_publication_runs_queue_and_never_cancel_a_deploy(self):
         workflow = PAGES.read_text(encoding='utf-8')
         self.assertRegex(workflow, r"(?m)^concurrency:\n(?:  .*\n)*?  group: grapharch-pages-.*'publication'")
