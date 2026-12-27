@@ -1,6 +1,6 @@
 name: GraphArch publication build
 
-# Pull request gate: build the PR's publication definitions with the latest
+# Pull request gate: build the website as it is after merging, with the latest
 # verified generator, using the same moving action as the deployment workflow.
 # This gate never deploys.
 #
@@ -27,7 +27,6 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
           fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-python@v7
@@ -38,6 +37,11 @@ jobs:
         run: pip install -r requirements.txt
       - name: Verify the publication definitions
         run: python -m unittest discover -s tests -p 'test_*grapharch*.py'
+      # The definitions name the develop branch. Here it is this checkout, the
+      # pull request merged into develop, so that one pull request can change
+      # definitions and the content that they need.
+      - name: Take the merged pull request as the develop branch
+        run: git branch --force develop HEAD
       # Keep these inputs identical to grapharch.yml; a test verifies it.
       - name: Build with the latest GraphArch release
         uses: EKGF/grapharch/.github/actions/grapharch@latest

@@ -67,13 +67,16 @@ class GrapharchCITests(unittest.TestCase):
         self.assertNotIn('id-token: write', build)
         self.assertNotIn('set -e', PAGES.read_text())
 
-    def test_pull_request_gate_builds_its_own_head(self):
+    def test_pull_request_gate_builds_the_merged_result(self):
         text = BUILD.read_text()
         self.assertRegex(text, r'(?m)^  pull_request:$')
         self.assertNotIn('pull_request_target', text)
         self.assertRegex(text, r'(?m)^  publication-build:$')
         self.assertRegex(text, r'(?m)^    name: publication-build$')
-        self.assertIn('ref: ${{ github.event.pull_request.head.sha }}', text)
+        # The default checkout of a pull_request run is the merge commit.
+        self.assertNotRegex(text, r'(?m)^          ref:')
+        branch, build = text.index('run: git branch --force develop HEAD\n'), text.index('mode: build\n')
+        self.assertLess(branch, build)
 
     def test_pull_request_gate_is_read_only_and_secretless(self):
         text = BUILD.read_text()
