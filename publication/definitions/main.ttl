@@ -1,8 +1,6 @@
-# GraphArch controlling definitions for DPROD main (1.0 beta) publications.
-# publication build-revision reads these definitions from the controlling
-# commit and only content from the designated main commit. The deployment URL
-# is a build input (--publication-url): it derives every target's
-# ga:thisVersion.
+# GraphArch definitions for DPROD 1.0 (beta), the frozen release. develop.ttl
+# declares that version with these definitions and its address; only the content
+# comes from the branch main.
 @prefix dct: <http://purl.org/dc/terms/> .
 @prefix doc: <urn:dprod-showcase:> .
 @prefix ga: <https://ekgf.org/ontology/grapharch#> .
@@ -638,9 +636,8 @@ doc:publisher a <https://ekgf.org/ontology/artifact-governance#Authority> ;
 doc:scope a ga:Scope .
 
 # ---------------------------------------------------------------------------
-# GraphArch exact-revision definitions (publication build-revision). These
-# statements replace behavior that the removed GraphArch DPROD adapter
-# hard-coded; content commits carry no GraphArch configuration.
+# What GraphArch takes from the ReSpec template and the ontologies of each
+# version. The content of a version needs no GraphArch configuration.
 @prefix owl: <http://www.w3.org/2002/07/owl#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix sh: <http://www.w3.org/ns/shacl#> .
