@@ -24,7 +24,7 @@ class Anchors(HTMLParser):
 
 
 def check_specification(bundle):
-    html = (bundle / "specification/index.html").read_text(encoding="utf-8")
+    html = (bundle / "index.html").read_text(encoding="utf-8")
     anchors = Anchors()
     anchors.feed(html)
     anchors.close()
