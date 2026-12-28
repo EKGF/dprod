@@ -60,12 +60,12 @@ class StandardsTests(unittest.TestCase):
         for path in (ROOT / 'publication/standards').glob('*.md'):
             self.assertNotRegex(path.read_text(), r'<[\w-]+\.ttl>')
 
-    def test_model_uses_the_same_diagram_as_the_develop_specification(self):
-        template = (ROOT / 'respec/template.html').read_text()
-        published = re.search(r'<img alt="Information model for the Profile" src="\./([^"]+)"', template).group(1)
+    def test_model_links_the_retained_information_model(self):
         body = (ROOT / 'publication/standards/model.md').read_text()
         selected = re.search(r'!\[Information model for the Profile\]\(([^)]+)\)', body).group(1)
-        self.assertEqual((ROOT / 'publication/standards' / selected).resolve(), ROOT / published)
+        asset = (ROOT / 'publication/standards' / selected).resolve()
+        self.assertEqual(asset, ROOT / 'assets/DPROD.drawio.svg')
+        self.assertTrue(asset.is_file())
 
     def test_overview_diagram_has_complete_native_svg_labels(self):
         root = ET.parse(ROOT / 'assets/DPROD.drawio.svg').getroot()
@@ -81,6 +81,9 @@ class StandardsTests(unittest.TestCase):
         rdf_targets = {DOC['rdf-' + name] for name in (
             'ontology-source', 'shapes-source', 'profile-source', 'contracts-source',
             'contracts-shapes-source', 'contracts-profile-source', 'ontology', 'shapes', 'all',
+            'profile-index', 'contracts-profile-index',
+        )} | {DOC[name] for name in (
+            'context', 'simple-context', 'release-context', 'release-simple-context',
         )}
         self.assertEqual(set(self.graph.objects(DOC.project, GA.target)), documents | rdf_targets)
         for target in rdf_targets:

@@ -51,3 +51,5 @@ jobs:
           mode: build
           output: output/grapharch
           uml-renderer: 'false'
+      - name: Verify the generated specification and legal notices
+        run: python tests/check_publication.py output/grapharch/site/spec/develop

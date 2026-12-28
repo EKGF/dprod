@@ -112,7 +112,7 @@ class ScheduleOntologyTest(unittest.TestCase):
             REPOSITORY_ROOT / "ontology" / "dprod" / "dprod-ontology.ttl",
             REPOSITORY_ROOT / "ontology" / "dprod" / "dprod-shapes.ttl",
             REPOSITORY_ROOT / "examples" / "dprod-example.json",
-            REPOSITORY_ROOT / "respec" / "template.html",
+            *sorted((REPOSITORY_ROOT / "publication" / "standards").glob("*.md")),
             ONTOLOGY_FILE,
             CONTRACTS_DIR / "README.md",
             *sorted((CONTRACTS_DIR / "docs").glob("*.md")),

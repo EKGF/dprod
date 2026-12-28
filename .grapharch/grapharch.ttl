@@ -6,8 +6,8 @@
 <urn:dprod:overlay> a ga:SiteOverlay ;
     ga:definitions "publication/definitions/develop.ttl", "publication/project-site.ttl" ;
     ga:excludeSourcePath
-        "archive", "concept", "dprod-contracts", "examples", "ontology",
-        "respec", "spec-generator", "tests",
+        "concept", "dprod-contracts", "examples", "ontology",
+        "tests",
         "CLAUDE.md", "CONTRIBUTING.md", "README.md",
         "publication/abstract.md", "publication/status.md",
         "publication/contexts", "publication/diagrams", "publication/overview",

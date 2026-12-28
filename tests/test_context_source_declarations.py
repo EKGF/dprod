@@ -5,7 +5,7 @@ import unittest
 
 from rdflib import Graph, RDF, URIRef
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'spec-generator'))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
 from jsonld_context import ApplicationContext, SimpleContext
 
 

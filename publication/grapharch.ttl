@@ -3,8 +3,7 @@
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix doc: <urn:dprod-showcase:> .
 
-# Documentation settings and source hints only. The existing ReSpec pipeline,
-# ontology axioms, publication dates and normative standards process are unchanged.
+# Documentation preview settings and source hints only.
 doc:project a ga:Project ;
     ga:repository <https://github.com/EKGF/dprod> ;
     ga:scope doc:scope ;

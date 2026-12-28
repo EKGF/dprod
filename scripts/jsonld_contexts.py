@@ -12,7 +12,6 @@ from rdflib import Graph, Namespace, OWL, RDF, URIRef
 from rdflib.namespace import ODRL2
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / 'spec-generator'))
 from jsonld_context import ApplicationContext, SimpleContext
 
 GA = Namespace('https://ekgf.org/ontology/grapharch#')

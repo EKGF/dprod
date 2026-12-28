@@ -3,9 +3,9 @@
 This is a different artifact from the compaction context used when serialising
 the ontology itself, and the two must not be conflated (issue #246):
 
-* ``dist/dprod.jsonld`` is a serialisation of the *ontology*. A bare prefix map
+* ``dprod.jsonld`` is a serialisation of the *ontology*. A bare prefix map
   is the correct compaction context for it.
-* ``dist/dprod-context.jsonld`` is consumed by *instance* documents — the files
+* ``dprod-context.jsonld`` is consumed by *instance* documents — the files
   under ``examples/`` and anything a publisher writes. A prefix map alone is not
   enough there. Prefix expansion yields the predicate IRI but never makes the
   *value* an IRI, so without type coercion ``dprod:outputPort`` and friends
@@ -33,12 +33,12 @@ that use DPROD on its own. The examples are written against it. It still has no
 from rdflib import Graph, OWL, RDF, RDFS, SH, SKOS, XSD, DCAT, DCTERMS, PROV, URIRef
 from rdflib.namespace import ODRL2
 
-import globals
+DPROD_NAMESPACE = "https://ekgf.org/dprod/spec/develop/"
 
 #: The vocabularies DPROD instance documents draw on. Every prefix an example
 #: uses must appear here, otherwise its terms cannot be expanded.
 PREFIXES: dict[str, str] = {
-    "dprod": globals.ontology_namespace_iri,
+    "dprod": DPROD_NAMESPACE,
     "dcat": str(DCAT),
     "dct": str(DCTERMS),
     "dqv": "http://www.w3.org/ns/dqv#",
@@ -50,7 +50,7 @@ PREFIXES: dict[str, str] = {
     "sh": str(SH),
     "skos": str(SKOS),
     "xsd": str(XSD),
-    "linkedin": globals.linkedin_ns_iri,
+    "linkedin": "https://www.linkedin.com/in/",
 }
 
 #: IRI-valued properties DPROD reuses from DCAT and DCTERMS.
@@ -116,7 +116,7 @@ class ApplicationContext:
     function of the ontology rather than a hand-maintained list.
     """
 
-    def __init__(self, ontology_graph: Graph, *, namespace: str = globals.ontology_namespace_iri) -> None:
+    def __init__(self, ontology_graph: Graph, *, namespace: str = DPROD_NAMESPACE) -> None:
         self._graph = ontology_graph
         self._namespace = namespace
 
@@ -230,7 +230,7 @@ class SimpleContext:
     a misspelt term is dropped visibly rather than coined in the DPROD namespace.
     """
 
-    def __init__(self, ontology_graph: Graph, *, namespace: str = globals.ontology_namespace_iri) -> None:
+    def __init__(self, ontology_graph: Graph, *, namespace: str = DPROD_NAMESPACE) -> None:
         self._graph = ontology_graph
         self._namespace = namespace
         self._prefixed = ApplicationContext(ontology_graph, namespace=namespace).as_dict()

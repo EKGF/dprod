@@ -9,7 +9,13 @@ grapharch build . --output output/grapharch
 ```
 
 The website is then in `output/grapharch/site/`. GraphArch lists the open pull
-requests, so an offline build has no previews and ends with an error.
+requests, so an offline build has no previews and ends with an error. The build
+reads the content of each version from Git, so commit changes first. Then check
+the working draft for broken fragments, legal notices and vocabulary coverage:
+
+```sh
+python tests/check_publication.py output/grapharch/site/spec/develop
+```
 
 ## What is published
 

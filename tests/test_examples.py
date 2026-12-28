@@ -22,7 +22,6 @@ actually renders, and a fourth for the data contract examples:
 
 from __future__ import annotations
 
-import html
 import json
 import re
 import sys
@@ -31,7 +30,7 @@ from pathlib import Path
 from typing import Iterator
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(REPOSITORY_ROOT / "spec-generator"))
+sys.path.insert(0, str(REPOSITORY_ROOT / "scripts"))
 
 from pyld import jsonld  # noqa: E402
 from pyshacl import validate  # noqa: E402
@@ -42,16 +41,11 @@ from jsonld_context import ApplicationContext, SimpleContext  # noqa: E402
 CONTEXT_IRI = "https://ekgf.org/dprod/spec/develop/dprod-context.jsonld"
 SIMPLE_CONTEXT_IRI = "https://ekgf.org/dprod/spec/develop/dprod-simple.jsonld"
 EXAMPLES_DIR = REPOSITORY_ROOT / "examples"
-SPEC_TEMPLATE = REPOSITORY_ROOT / "respec" / "template.html"
+STANDARDS_DIR = REPOSITORY_ROOT / "publication" / "standards"
 CONTRACTS_DIR = REPOSITORY_ROOT / "dprod-contracts"
-CONTRACT_EXAMPLE_PREFIXES = ("examples/contracts/", "respec/template.html#eg-contract")
-JSON_BLOCK = re.compile(r"```(?:json|jsonld|json-ld)\n(.*?)```", re.DOTALL)
+CONTRACT_EXAMPLE_PREFIXES = ("examples/contracts/", "publication/standards/contracts-model.md:")
+JSON_BLOCK = re.compile(r"```(?:json|jsonld|json-ld)(?: example)?\n(.*?)```", re.DOTALL)
 TURTLE_BLOCK = re.compile(r"```turtle\n(.*?)```", re.DOTALL)
-SPEC_JSON_BLOCK = re.compile(
-    r'<pre id="(?P<id>[^"]+)"[^>]*class="[^"]*\bjson\b[^"]*"[^>]*>(?P<body>.*?)</pre>',
-    re.DOTALL,
-)
-
 #: Terms an example may legitimately leave unexpanded. Keep empty unless there
 #: is a real reason: every entry is a term that silently produces no triples.
 ALLOWED_DROPPED_TERMS: frozenset[str] = frozenset()
@@ -99,27 +93,19 @@ class LocalDocumentLoader:
 
 
 def iter_example_documents() -> Iterator[tuple[str, object]]:
-    """Every JSON-LD document in ``examples/``, standalone files and README blocks."""
+    """Standalone examples and JSON-LD blocks in the published Markdown sources."""
     for path in sorted(EXAMPLES_DIR.rglob("*.json")) + sorted(
         EXAMPLES_DIR.rglob("*.jsonld")
     ):
         yield path.relative_to(REPOSITORY_ROOT).as_posix(), path
 
-    for readme in sorted(EXAMPLES_DIR.rglob("README.md")):
+    sources = sorted(EXAMPLES_DIR.rglob("README.md")) + sorted(STANDARDS_DIR.glob("*.md"))
+    for readme in sources:
         text = readme.read_text(encoding="utf-8")
         for match in JSON_BLOCK.finditer(text):
             line = text[: match.start()].count("\n") + 2
             name = f"{readme.relative_to(REPOSITORY_ROOT).as_posix()}:{line}"
             yield name, match.group(1)
-
-    # The spec's own worked examples. These are the most visible documents DPROD
-    # publishes, and were subject to exactly the same defects (issue #246).
-    spec = SPEC_TEMPLATE.read_text(encoding="utf-8")
-    for match in SPEC_JSON_BLOCK.finditer(spec):
-        body = html.unescape(match.group("body"))
-        if '"@context"' not in body:
-            continue
-        yield f"respec/template.html#{match.group('id')}", body
 
 
 def unalias(node: object, aliases: dict[str, str]) -> object:
@@ -261,6 +247,11 @@ class ExampleValidationTest(unittest.TestCase):
         graph.parse(data=nquads, format="nquads")
         return graph
 
+    def test_published_models_are_validated_as_examples(self) -> None:
+        for name in ("model", "contracts-model"):
+            prefix = f"publication/standards/{name}.md:"
+            self.assertTrue(any(path.startswith(prefix) for path, _ in self.documents), prefix)
+
     def test_examples_were_found(self) -> None:
         self.assertGreater(
             len(self.documents), 5, "Example discovery found suspiciously little."
@@ -341,11 +332,11 @@ class ExampleValidationTest(unittest.TestCase):
 
     def test_market_data_examples_agree_when_combined(self) -> None:
         """The published excerpts and full examples describe the same RDF resources."""
-        model = (REPOSITORY_ROOT / "publication/standards/contracts-model.md").read_text()
-        (excerpt,) = re.findall(r"```json example\n(.*?)```", model, re.DOTALL)
+        (excerpt,) = (source for name, source in self.documents
+                      if name.startswith("publication/standards/contracts-model.md:"))
         standalone = EXAMPLES_DIR / "contracts/data-offer-and-contract/example.jsonld"
         combined = Graph().parse(CONTRACTS_DIR / "examples/baseline.ttl")
-        for source in (standalone, dict(self.documents)["respec/template.html#eg-contract"], excerpt):
+        for source in (standalone, excerpt):
             combined += self.graph_for(source)
         conforms, _, report = validate(
             combined, shacl_graph=Graph().parse(CONTRACTS_DIR / "dprod-contracts-shapes.ttl"),

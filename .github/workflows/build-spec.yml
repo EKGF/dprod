@@ -1,7 +1,6 @@
 name: build-and-deploy
 
-# The spec is published through the GitHub Pages site (ekgf.org/dprod). This workflow only verifies that the
-# repository policy holds and the spec generator still builds.
+# Preserve the required spec-build check and the workflow name used by GraphArch.
 
 on:
   push:
@@ -26,12 +25,6 @@ jobs:
     permissions:
       contents: read
     steps:
-      - name: Debug - Show event info
-        run: |
-          echo "Event name: ${{ github.event_name }}"
-          echo "Ref: ${{ github.ref }}"
-          echo "SHA: ${{ github.sha }}"
-          echo "Actor: ${{ github.actor }}"
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with:
@@ -39,13 +32,12 @@ jobs:
           cache: 'pip' # caching pip dependencies
       - name: Install dependencies
         run: pip install -r requirements.txt
-      # Link and duplicate-id checks read the freshly generated dist/index.html.
-      - name: Run spec generator
-        run: python spec-generator/main.py
       - name: Enforce repository policy and validate examples
         run: python -m unittest discover -s tests
       - name: Run contracts tests
         run: python -m unittest discover -s dprod-contracts/tests
+      - name: Verify publication sources
+        run: python -m unittest discover -s publication/tests
       # The unit tests above validate inline snippets; this checks every
       # contracts example file against the shapes, so a regression in an
       # example or a malformed shape fails the build.

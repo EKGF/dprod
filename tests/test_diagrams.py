@@ -1,4 +1,4 @@
-"""Check the figures readers actually receive in GraphArch and ReSpec."""
+"""Check the figures readers actually receive in the GraphArch publications."""
 from pathlib import Path
 import unittest
 import xml.etree.ElementTree as ET
@@ -18,14 +18,12 @@ class DiagramTests(unittest.TestCase):
         self.assertIsNone(svg.find('.//{*}foreignObject'))
         return {node.text for node in svg.iterfind('.//{*}text')}
 
-    def test_figures_are_shared_by_both_publications(self):
-        template = (ROOT / 'respec/template.html').read_text()
+    def test_figures_are_published_and_referenced(self):
         for name, filename in [('model', 'DPROD.drawio.svg'),
                                ('contracts-model', 'dprod-contracts-overview.svg')]:
             path = 'assets/' + filename
             with self.subTest(name=name):
                 self.assertTrue((ROOT / path).is_file())
-                self.assertIn(f'src="./{path}"', template)
                 self.assertIn(f'](../../{path})', (STANDARDS / f'{name}.md').read_text())
 
     def test_model_covers_profile_properties(self):
