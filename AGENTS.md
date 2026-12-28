@@ -56,6 +56,25 @@ site generator here. See its [usage guides](https://ekgf.org/grapharch/usage/).
 brew install ekgf/tap/grapharch   # later: brew upgrade grapharch
 ```
 
+**Preview while you write.** Run a local server. It rebuilds the site when a
+file changes, which takes a few seconds, and reloads the open pages.
+
+```sh
+GITHUB_TOKEN="$(gh auth token)" grapharch serve . --open
+```
+
+The site is at <http://127.0.0.1:8770/>, with the working draft under
+`spec/develop/`. Add `--port 0` when that port is taken. What you see depends on
+what you edit:
+
+- **Project website** (`publication/project-site/`): each save shows, without a
+  commit.
+- **Specification** (`publication/standards/`, the ontology, shapes and
+  examples): the server shows the commit that the local `develop` branch points
+  to, not your uncommitted work. In a separate clone, commit on your
+  branch, run `git branch --force develop HEAD`, and then save any file or
+  restart the server, because it does not notice a moved branch.
+
 **Build and check.** Commit first, because the build reads each version from
 Git. The working draft comes from the local `develop` branch, not from the
 branch that is checked out. The pull request workflow therefore points
