@@ -1,6 +1,6 @@
 name: GraphArch publication build
 
-# Pull request gate: build the PR's publication definitions with the latest
+# Pull request gate: build the website as it is after merging, with the latest
 # verified generator, using the same moving action as the deployment workflow.
 # This gate never deploys.
 #
@@ -13,6 +13,7 @@ on:
 
 permissions:
   contents: read
+  pull-requests: read
 
 concurrency:
   group: grapharch-publication-build-${{ github.event.pull_request.number }}
@@ -26,33 +27,27 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
           persist-credentials: false
-      # Keep the shared action identical to grapharch.yml; the caller test verifies it.
-      - name: Install the latest GraphArch release
-        id: grapharch
-        uses: EKGF/grapharch/.github/actions/grapharch@latest
-        with:
-          mode: install
       - uses: actions/setup-python@v7
         with:
           python-version: '3.13'
           cache: pip
-      - name: Install trusted source serialization dependencies
+      - name: Install the dependencies of the checks
         run: pip install -r requirements.txt
-      - name: Verify publication and Pages boundaries
+      - name: Verify the publication definitions
         run: python -m unittest discover -s tests -p 'test_*grapharch*.py'
-      - name: Verify central assembly
-        run: python -m unittest discover -s tests -p test_central_publications.py
-      - name: Build the website and specifications with the latest GraphArch
+      # The definitions name the develop branch. Here it is this checkout, the
+      # pull request merged into develop, so that one pull request can change
+      # definitions and the content that they need.
+      - name: Take the merged pull request as the develop branch
+        run: git branch --force develop HEAD
+      # Keep these inputs identical to grapharch.yml; a test verifies it.
+      - name: Build with the latest GraphArch release
+        uses: EKGF/grapharch/.github/actions/grapharch@latest
         env:
           GITHUB_TOKEN: ${{ github.token }}
-        run: >-
-          python scripts/central_publications.py
-          --manifest publication/publications.json
-          --hosting-profile publication/github-pages.json
-          --grapharch "${{ steps.grapharch.outputs.binary-path }}"
-          --generator-version "${{ steps.grapharch.outputs.version }}"
-          --generator-revision "${{ steps.grapharch.outputs.revision }}"
-          --skip-pull-request-previews
-          --output output/publication-build
+        with:
+          mode: build
+          output: output/grapharch
+          uml-renderer: 'false'

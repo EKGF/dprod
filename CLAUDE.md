@@ -34,7 +34,7 @@ The spec generator (`spec-generator/main.py`) produces the specification HTML an
 3. **Two-pass property loading** — For both NodeShapes and PropertyShapes, OWL properties are loaded first, then SHACL properties override them. Predicates in `IGNORED_NODE_SHAPE_PREDICATES` / `IGNORED_PROPERTY_SHAPE_PREDICATES` (in `globals.py`) are skipped during the SHACL pass to prevent shape metadata from leaking into the spec.
 4. **Examples** — Each subdirectory in `examples/` with a `README.md` is loaded; the markdown is converted to HTML.
 5. **Render** — Jinja2 renders `respec/template.html` with the discovered classes and examples, producing `dist/index.html`.
-6. **Serialize** — The ontology is serialized to Turtle, JSON-LD, and RDF/XML in multiple combinations (ontology-only, shapes-only, combined). Two standalone contexts are also generated for use as a remote `@context`: `dprod-context.jsonld` (prefixed terms, for combining with other vocabularies) and `dprod-simple.jsonld` (plain terms such as `outputPort`, `title`, `id`, `type`; same IRIs and coercions). Both come from `spec-generator/jsonld_context.py`.
+6. **Serialize** — The ontology is serialized to Turtle, JSON-LD, and RDF/XML in multiple combinations (ontology-only, shapes-only, combined). Two standalone contexts are also generated for use as a remote `@context`: `dprod-context.jsonld` (prefixed terms, for combining with other vocabularies) and `dprod-simple.jsonld` (plain terms such as `outputPort`, `title`, `id`, `type`; same IRIs and coercions). Both come from `spec-generator/jsonld_context.py`; `scripts/jsonld_contexts.py` writes the copies that GraphArch publishes to `publication/contexts/`.
 
 ### Key relationships
 

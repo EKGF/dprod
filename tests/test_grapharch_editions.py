@@ -13,15 +13,6 @@ class GrapharchEditionTests(unittest.TestCase):
     def setUp(self):
         self.graph = Graph().parse(ROOT / 'publication/definitions/develop.ttl')
 
-    def test_generator_installs_the_same_verified_release_without_a_compiler(self):
-        workflow = (ROOT / '.github/workflows/grapharch.yml').read_text()
-        # One pinned release action step that Dependabot can bump.
-        self.assertRegex(workflow, r'uses: EKGF/grapharch/.github/actions/grapharch@latest\n\s+with:\n\s+mode: install')
-        self.assertNotIn('.grapharch-tool', workflow)
-        self.assertNotIn('generator_revision', workflow)
-        self.assertNotIn('cargo build', workflow)
-        self.assertNotIn('setup-rust-toolchain', workflow)
-
     def test_active_editions_are_distinct_drafts_not_the_approved_release(self):
         graph = self.graph
         # The RDF renderer targets publish the RDF files, not editions.

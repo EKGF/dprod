@@ -15,10 +15,9 @@
     ga:scope <urn:dprod:project-site:scope> ;
     ga:profile <urn:dprod:project-site:profile> ;
     ga:renderer ga:WebsiteRenderer ; ga:destination "site" ;
-    # The stable production location. Links beneath it, and beneath the
-    # build's own publication URL that the hosting configuration supplies,
-    # render relative, so a preview or the Pages mirror links its own pages.
-    ga:latestVersion <https://ekgf.org/dprod/> .
+    # The address of the website. Links beneath it render relative, so a
+    # preview links its own pages.
+    ga:publicationUrl <https://ekgf.org/dprod/> .
 <urn:dprod:project-site:profile> a ga:Profile ;
     ga:theme <urn:dprod:project-site:theme> ;
     ga:projectNavigation false ;
