@@ -1,12 +1,22 @@
-"""Verify the assembled publication and its source revision identities over HTTP."""
+"""Verify over HTTP that the deployed site has every address that others use."""
 import argparse
 from html.parser import HTMLParser
-import json
-from pathlib import Path
+import re
+from urllib.parse import urljoin, urlsplit
 import urllib.request
 
 PRODUCTION = 'https://ekgf.org/dprod/'
-WEBSITE_ROUTES = ['/', '/why/', '/concepts/', '/adopt/', '/roadmap/', '/spec-versions/']
+WEBSITE = ['', 'why/', 'concepts/', 'adopt/', 'roadmap/', 'spec-versions/']
+# What each version has at its own address, and develop at spec/ too.
+VERSION = ['', 'specification/', 'dprod.ttl', 'dprod.jsonld', 'dprod.rdf',
+           'dprod-shapes.ttl', 'dprod-all.ttl', 'dprod-context.jsonld', 'dprod-simple.jsonld']
+DRAFT = ['profile/index.ttl', 'contracts/profile/index.ttl', 'dprod-contracts.ttl',
+         'pdf/ekgf-spec-dprod.pdf', 'assets/DPROD.drawio.svg']
+RELEASE = ['pdf/ekgf-spec-dprod-main.pdf']
+ROUTES = (
+    WEBSITE + ['ekgf-dprod.pdf', 'dprod.ttl', 'dprod.jsonld']
+    + [f'spec/{version}{path}' for version in ('', 'develop/') for path in VERSION + DRAFT]
+    + [f'spec/{version}{path}' for version in ('main/', 'archive/1.0/') for path in VERSION + RELEASE])
 
 
 class Links(HTMLParser):
@@ -22,51 +32,42 @@ class Links(HTMLParser):
             self.hrefs.append(attrs['href'])
 
 
-def absolute_internal_links(html, mount, locations):
-    """Links that name a website location or the host mount instead of being relative."""
-    parser = Links()
-    parser.feed(html)
-    prefixes = tuple(locations) + (mount + '/',)
-    return [href for href in parser.hrefs if href.startswith(prefixes)]
+class DeployedSite:
+    def __init__(self, base_url):
+        self.base_url = base_url
+        self.prefixes = (PRODUCTION, base_url, urlsplit(base_url).path)
 
-
-def verify(base_url, record_path):
-    record = json.loads(record_path.read_text())
-    mount = record['mount']
-    routes = [mount + path for path in WEBSITE_ROUTES]
-    locations = {PRODUCTION, record.get('publication_url', PRODUCTION)}
-    for item in record['publications']:
-        root = f'{mount}/spec/{item["slug"]}'
-        routes += [root + path for path in ['/', '/specification/', '/dprod.ttl', '/dprod-simple.jsonld', '/build-provenance.json']]
-        with urllib.request.urlopen(base_url.rstrip('/') + root + '/build-provenance.json', timeout=60) as response:
-            provenance = json.load(response)
-        # GraphArch build-revision provenance (version 2): content from the
-        # designated commit, definitions from this build's controlling commit.
-        if provenance.get('version') != 2:
-            raise ValueError(f'unsupported build provenance at {root}')
-        if provenance['content']['commit'] != item['source_commit']:
-            raise ValueError(f'wrong source revision at {root}')
-        if provenance['definitions']['commit'] != record['config_commit']:
-            raise ValueError(f'wrong definitions revision at {root}')
-        if provenance['generator']['revision'] != record['generator_revision']:
-            raise ValueError(f'wrong generator revision at {root}')
-    for route in routes:
-        with urllib.request.urlopen(base_url.rstrip('/') + route, timeout=60) as response:
+    def fetch(self, route):
+        with urllib.request.urlopen(urljoin(self.base_url, route), timeout=60) as response:
             if response.status != 200:
                 raise ValueError(f'HTTP {response.status}: {route}')
             body = response.read()
-            if not body:
-                raise ValueError(f'empty publication route: {route}')
-        if route in (mount + path for path in WEBSITE_ROUTES):
-            found = absolute_internal_links(body.decode('utf-8'), mount, locations)
-            if found:
-                raise ValueError(f'{route} links its own site absolutely: {sorted(set(found))}')
-        print('Verified ' + route)
+        if not body:
+            raise ValueError(f'empty publication route: {route}')
+        return body
+
+    def absolute_internal_links(self, html):
+        """Links that name a website location or the host mount instead of being relative."""
+        parser = Links()
+        parser.feed(html)
+        return sorted({href for href in parser.hrefs if href.startswith(self.prefixes)})
+
+    def verify(self, revision):
+        provenance = self.fetch('provenance.html').decode('utf-8')
+        if revision not in re.findall(r'\b[0-9a-f]{40}\b', provenance):
+            raise ValueError(f'the site was not built from {revision}')
+        for route in ROUTES:
+            body = self.fetch(route)
+            if route in WEBSITE:
+                found = self.absolute_internal_links(body.decode('utf-8'))
+                if found:
+                    raise ValueError(f'{route or "/"} links its own site absolutely: {found}')
+            print('Verified ' + (route or '/'))
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--base-url', required=True)
-    parser.add_argument('--record', type=Path, required=True)
+    parser.add_argument('--base-url', required=True, help='the address of the website, ending in a slash')
+    parser.add_argument('--revision', required=True, help='the commit that the site was built from')
     args = parser.parse_args()
-    verify(args.base_url, args.record)
+    DeployedSite(args.base_url).verify(args.revision)

@@ -1,0 +1,746 @@
+{
+  "@context": {
+    "@version": 1.1,
+    "dprod": "https://ekgf.org/dprod/spec/develop/",
+    "dcat": "http://www.w3.org/ns/dcat#",
+    "dct": "http://purl.org/dc/terms/",
+    "dqv": "http://www.w3.org/ns/dqv#",
+    "odrl": "http://www.w3.org/ns/odrl/2/",
+    "owl": "http://www.w3.org/2002/07/owl#",
+    "prov": "http://www.w3.org/ns/prov#",
+    "rdf": "http://www.w3.org/1999/02/22-rdf-syntax-ns#",
+    "rdfs": "http://www.w3.org/2000/01/rdf-schema#",
+    "sh": "http://www.w3.org/ns/shacl#",
+    "skos": "http://www.w3.org/2004/02/skos/core#",
+    "xsd": "http://www.w3.org/2001/XMLSchema#",
+    "linkedin": "https://www.linkedin.com/in/",
+    "dprod:acceptsOffer": {
+      "@id": "dprod:acceptsOffer",
+      "@type": "@id"
+    },
+    "dprod:agent": {
+      "@id": "dprod:agent",
+      "@type": "@id"
+    },
+    "dprod:contractLifecycleStatus": {
+      "@id": "dprod:contractLifecycleStatus",
+      "@type": "@id"
+    },
+    "dprod:dataProductLifecycleStatus": {
+      "@id": "dprod:dataProductLifecycleStatus",
+      "@type": "@id"
+    },
+    "dprod:dataProductOwner": {
+      "@id": "dprod:dataProductOwner",
+      "@type": "@id"
+    },
+    "dprod:domain": {
+      "@id": "dprod:domain",
+      "@type": "@id"
+    },
+    "dprod:dutyState": {
+      "@id": "dprod:dutyState",
+      "@type": "@id"
+    },
+    "dprod:informationSensitivityClassification": {
+      "@id": "dprod:informationSensitivityClassification",
+      "@type": "@id"
+    },
+    "dprod:inputDataset": {
+      "@id": "dprod:inputDataset",
+      "@type": "@id"
+    },
+    "dprod:inputPort": {
+      "@id": "dprod:inputPort",
+      "@type": "@id"
+    },
+    "dprod:isAccessServiceOf": {
+      "@id": "dprod:isAccessServiceOf",
+      "@type": "@id"
+    },
+    "dprod:isDistributionOf": {
+      "@id": "dprod:isDistributionOf",
+      "@type": "@id"
+    },
+    "dprod:lifecycleStatus": {
+      "@id": "dprod:lifecycleStatus",
+      "@type": "@id"
+    },
+    "dprod:not": {
+      "@id": "dprod:not",
+      "@type": "@id"
+    },
+    "dprod:objectOfDuty": {
+      "@id": "dprod:objectOfDuty",
+      "@type": "@id"
+    },
+    "dprod:offerLifecycleStatus": {
+      "@id": "dprod:offerLifecycleStatus",
+      "@type": "@id"
+    },
+    "dprod:operandSource": {
+      "@id": "dprod:operandSource",
+      "@type": "@id"
+    },
+    "dprod:outputDataset": {
+      "@id": "dprod:outputDataset",
+      "@type": "@id"
+    },
+    "dprod:outputPort": {
+      "@id": "dprod:outputPort",
+      "@type": "@id"
+    },
+    "dprod:protocol": {
+      "@id": "dprod:protocol",
+      "@type": "@id"
+    },
+    "dprod:request": {
+      "@id": "dprod:request",
+      "@type": "@id"
+    },
+    "dprod:schedule": {
+      "@id": "dprod:schedule",
+      "@type": "@id"
+    },
+    "dprod:securitySchemaType": {
+      "@id": "dprod:securitySchemaType",
+      "@type": "@id"
+    },
+    "dprod:state": {
+      "@id": "dprod:state",
+      "@type": "@id"
+    },
+    "dprod:subjectOfDuty": {
+      "@id": "dprod:subjectOfDuty",
+      "@type": "@id"
+    },
+    "dprod:operandProperty": {
+      "@id": "dprod:operandProperty",
+      "@type": "@id"
+    },
+    "dcat:accessService": {
+      "@id": "dcat:accessService",
+      "@type": "@id"
+    },
+    "dcat:distribution": {
+      "@id": "dcat:distribution",
+      "@type": "@id"
+    },
+    "dcat:endpointDescription": {
+      "@id": "dcat:endpointDescription",
+      "@type": "@id"
+    },
+    "dcat:endpointURL": {
+      "@id": "dcat:endpointURL",
+      "@type": "@id"
+    },
+    "dcat:servesDataset": {
+      "@id": "dcat:servesDataset",
+      "@type": "@id"
+    },
+    "dct:conformsTo": {
+      "@id": "dct:conformsTo",
+      "@type": "@id"
+    },
+    "dct:creator": {
+      "@id": "dct:creator",
+      "@type": "@id"
+    },
+    "dct:format": {
+      "@id": "dct:format",
+      "@type": "@id"
+    },
+    "dct:license": {
+      "@id": "dct:license",
+      "@type": "@id"
+    },
+    "dct:publisher": {
+      "@id": "dct:publisher",
+      "@type": "@id"
+    },
+    "dct:spatial": {
+      "@id": "dct:spatial",
+      "@type": "@id"
+    },
+    "odrl:action": {
+      "@id": "odrl:action",
+      "@type": "@id"
+    },
+    "odrl:and": {
+      "@id": "odrl:and",
+      "@type": "@id"
+    },
+    "odrl:assignee": {
+      "@id": "odrl:assignee",
+      "@type": "@id"
+    },
+    "odrl:assigner": {
+      "@id": "odrl:assigner",
+      "@type": "@id"
+    },
+    "odrl:constraint": {
+      "@id": "odrl:constraint",
+      "@type": "@id"
+    },
+    "odrl:hasPolicy": {
+      "@id": "odrl:hasPolicy",
+      "@type": "@id"
+    },
+    "odrl:includedIn": {
+      "@id": "odrl:includedIn",
+      "@type": "@id"
+    },
+    "odrl:leftOperand": {
+      "@id": "odrl:leftOperand",
+      "@type": "@id"
+    },
+    "odrl:obligation": {
+      "@id": "odrl:obligation",
+      "@type": "@id"
+    },
+    "odrl:operator": {
+      "@id": "odrl:operator",
+      "@type": "@id"
+    },
+    "odrl:or": {
+      "@id": "odrl:or",
+      "@type": "@id"
+    },
+    "odrl:partOf": {
+      "@id": "odrl:partOf",
+      "@type": "@id"
+    },
+    "odrl:permission": {
+      "@id": "odrl:permission",
+      "@type": "@id"
+    },
+    "odrl:profile": {
+      "@id": "odrl:profile",
+      "@type": "@id"
+    },
+    "odrl:prohibition": {
+      "@id": "odrl:prohibition",
+      "@type": "@id"
+    },
+    "odrl:refinement": {
+      "@id": "odrl:refinement",
+      "@type": "@id"
+    },
+    "odrl:target": {
+      "@id": "odrl:target",
+      "@type": "@id"
+    },
+    "prov:wasRevisionOf": {
+      "@id": "prov:wasRevisionOf",
+      "@type": "@id"
+    },
+    "skos:inScheme": {
+      "@id": "skos:inScheme",
+      "@type": "@id"
+    },
+    "dprod:carriesTimeZone": {
+      "@id": "dprod:carriesTimeZone",
+      "@type": "xsd:boolean"
+    },
+    "dprod:clock": {
+      "@id": "dprod:clock",
+      "@type": "xsd:dateTime"
+    },
+    "dprod:effectiveDate": {
+      "@id": "dprod:effectiveDate",
+      "@type": "xsd:dateTime"
+    },
+    "dprod:expirationDate": {
+      "@id": "dprod:expirationDate",
+      "@type": "xsd:dateTime"
+    },
+    "id": "@id",
+    "type": "@type",
+    "Action": "odrl:Action",
+    "Active": "dprod:Active",
+    "Agreement": "odrl:Agreement",
+    "All": "odrl:All",
+    "All2ndConnections": "odrl:All2ndConnections",
+    "AllConnections": "odrl:AllConnections",
+    "AllGroups": "odrl:AllGroups",
+    "Assertion": "odrl:Assertion",
+    "Asset": "odrl:Asset",
+    "AssetCollection": "odrl:AssetCollection",
+    "AssetScope": "odrl:AssetScope",
+    "Build": "dprod:Build",
+    "Concept": "skos:Concept",
+    "ConceptScheme": "skos:ConceptScheme",
+    "ConflictTerm": "odrl:ConflictTerm",
+    "Constraint": "odrl:Constraint",
+    "Consume": "dprod:Consume",
+    "DataContract": "dprod:DataContract",
+    "DataContractLifecycleStatus": "dprod:DataContractLifecycleStatus",
+    "DataOffer": "dprod:DataOffer",
+    "DataProduct": "dprod:DataProduct",
+    "DataProductLifecycleStatus": "dprod:DataProductLifecycleStatus",
+    "DataService": "dcat:DataService",
+    "Dataset": "dcat:Dataset",
+    "Deploy": "dprod:Deploy",
+    "Design": "dprod:Design",
+    "Distribution": "dcat:Distribution",
+    "Draft": "dprod:Draft",
+    "Duty": "odrl:Duty",
+    "DutyStateScheme": "dprod:DutyStateScheme",
+    "Entity": "prov:Entity",
+    "Enumeration": "dprod:Enumeration",
+    "EvaluationContext": "dprod:EvaluationContext",
+    "Expired": "dprod:Expired",
+    "Fulfilled": "dprod:Fulfilled",
+    "Group": "odrl:Group",
+    "Ideation": "dprod:Ideation",
+    "InForce": "dprod:InForce",
+    "Individual": "odrl:Individual",
+    "InformationSensitivityClassification": "dprod:InformationSensitivityClassification",
+    "LeftOperand": "odrl:LeftOperand",
+    "LogicalConstraint": "odrl:LogicalConstraint",
+    "Metric": "dqv:Metric",
+    "Offer": "odrl:Offer",
+    "OperandSource": "dprod:OperandSource",
+    "Operator": "odrl:Operator",
+    "Party": "odrl:Party",
+    "PartyCollection": "odrl:PartyCollection",
+    "PartyScope": "odrl:PartyScope",
+    "Pending": "dprod:Pending",
+    "Permission": "odrl:Permission",
+    "Policy": "odrl:Policy",
+    "PosixCrontabScheduleFormat": "dprod:PosixCrontabScheduleFormat",
+    "Privacy": "odrl:Privacy",
+    "Prohibition": "odrl:Prohibition",
+    "Published": "dprod:Published",
+    "QualityMeasurement": "dqv:QualityMeasurement",
+    "Request": "odrl:Request",
+    "Retire": "dprod:Retire",
+    "Rfc5545ScheduleFormat": "dprod:Rfc5545ScheduleFormat",
+    "RightOperand": "odrl:RightOperand",
+    "Rule": "odrl:Rule",
+    "Schedule": "dprod:Schedule",
+    "ScheduleFormat": "dprod:ScheduleFormat",
+    "SecuritySchemaType": "dprod:SecuritySchemaType",
+    "Set": "odrl:Set",
+    "Superseded": "dprod:Superseded",
+    "Ticket": "odrl:Ticket",
+    "UndefinedTerm": "odrl:UndefinedTerm",
+    "Violated": "dprod:Violated",
+    "Withdrawn": "dprod:Withdrawn",
+    "absolutePosition": "odrl:absolutePosition",
+    "absoluteSize": "odrl:absoluteSize",
+    "absoluteSpatialPosition": "odrl:absoluteSpatialPosition",
+    "absoluteTemporalPosition": "odrl:absoluteTemporalPosition",
+    "acceptTracking": "odrl:acceptTracking",
+    "acceptsOffer": {
+      "@id": "dprod:acceptsOffer",
+      "@type": "@id"
+    },
+    "accessService": {
+      "@id": "dcat:accessService",
+      "@type": "@id"
+    },
+    "action": {
+      "@id": "odrl:action",
+      "@type": "@vocab"
+    },
+    "adHocShare": "odrl:adHocShare",
+    "agent": {
+      "@id": "dprod:agent",
+      "@type": "@id"
+    },
+    "aggregate": "odrl:aggregate",
+    "and": {
+      "@id": "odrl:and",
+      "@type": "@id"
+    },
+    "andSequence": "odrl:andSequence",
+    "annotate": "odrl:annotate",
+    "anonymize": "odrl:anonymize",
+    "append": "odrl:append",
+    "appendTo": "odrl:appendTo",
+    "archive": "odrl:archive",
+    "assignee": {
+      "@id": "odrl:assignee",
+      "@type": "@id"
+    },
+    "assigneeOf": "odrl:assigneeOf",
+    "assigner": {
+      "@id": "odrl:assigner",
+      "@type": "@id"
+    },
+    "assignerOf": "odrl:assignerOf",
+    "attachPolicy": "odrl:attachPolicy",
+    "attachSource": "odrl:attachSource",
+    "attribute": "odrl:attribute",
+    "attributedParty": "odrl:attributedParty",
+    "attributingParty": "odrl:attributingParty",
+    "carriesTimeZone": {
+      "@id": "dprod:carriesTimeZone",
+      "@type": "xsd:boolean"
+    },
+    "clock": {
+      "@id": "dprod:clock",
+      "@type": "xsd:dateTime"
+    },
+    "comment": "rdfs:comment",
+    "commercialize": "odrl:commercialize",
+    "compensate": "odrl:compensate",
+    "compensatedParty": "odrl:compensatedParty",
+    "compensatingParty": "odrl:compensatingParty",
+    "computedOn": "dqv:computedOn",
+    "concurrentUse": "odrl:concurrentUse",
+    "conflict": "odrl:conflict",
+    "conformsTo": {
+      "@id": "dct:conformsTo",
+      "@type": "@id"
+    },
+    "consentedParty": "odrl:consentedParty",
+    "consentingParty": "odrl:consentingParty",
+    "consequence": "odrl:consequence",
+    "constraint": {
+      "@id": "odrl:constraint",
+      "@type": "@id"
+    },
+    "contextSource": "dprod:contextSource",
+    "contractLifecycleStatus": {
+      "@id": "dprod:contractLifecycleStatus",
+      "@type": "@vocab"
+    },
+    "contractedParty": "odrl:contractedParty",
+    "contractingParty": "odrl:contractingParty",
+    "copy": "odrl:copy",
+    "core": "odrl:core",
+    "count": "odrl:count",
+    "creator": {
+      "@id": "dct:creator",
+      "@type": "@id"
+    },
+    "currentAgent": "dprod:currentAgent",
+    "dataProductLifecycleStatus": {
+      "@id": "dprod:dataProductLifecycleStatus",
+      "@type": "@vocab"
+    },
+    "dataProductOwner": {
+      "@id": "dprod:dataProductOwner",
+      "@type": "@id"
+    },
+    "dataType": "odrl:dataType",
+    "dateTime": "odrl:dateTime",
+    "deadline": "dprod:deadline",
+    "delayPeriod": "odrl:delayPeriod",
+    "delete": "odrl:delete",
+    "deliveryChannel": "odrl:deliveryChannel",
+    "derive": "odrl:derive",
+    "description": "dct:description",
+    "device": "odrl:device",
+    "digitize": "odrl:digitize",
+    "display": "odrl:display",
+    "distribute": "odrl:distribute",
+    "distribution": {
+      "@id": "dcat:distribution",
+      "@type": "@id"
+    },
+    "domain": {
+      "@id": "dprod:domain",
+      "@type": "@id"
+    },
+    "duty": "odrl:duty",
+    "dutyState": {
+      "@id": "dprod:dutyState",
+      "@type": "@vocab"
+    },
+    "effectiveDate": {
+      "@id": "dprod:effectiveDate",
+      "@type": "xsd:dateTime"
+    },
+    "elapsedTime": "odrl:elapsedTime",
+    "endpointDescription": {
+      "@id": "dcat:endpointDescription",
+      "@type": "@id"
+    },
+    "endpointURL": {
+      "@id": "dcat:endpointURL",
+      "@type": "@id"
+    },
+    "ensureExclusivity": "odrl:ensureExclusivity",
+    "eq": "odrl:eq",
+    "event": "odrl:event",
+    "execute": "odrl:execute",
+    "expirationDate": {
+      "@id": "dprod:expirationDate",
+      "@type": "xsd:dateTime"
+    },
+    "export": "odrl:export",
+    "extract": "odrl:extract",
+    "extractChar": "odrl:extractChar",
+    "extractPage": "odrl:extractPage",
+    "extractWord": "odrl:extractWord",
+    "failure": "odrl:failure",
+    "fileFormat": "odrl:fileFormat",
+    "format": {
+      "@id": "dct:format",
+      "@type": "@id"
+    },
+    "function": "odrl:function",
+    "give": "odrl:give",
+    "grantUse": "odrl:grantUse",
+    "gt": "odrl:gt",
+    "gteq": "odrl:gteq",
+    "hasPart": "odrl:hasPart",
+    "hasPolicy": {
+      "@id": "odrl:hasPolicy",
+      "@type": "@id"
+    },
+    "hasVersion": "dct:hasVersion",
+    "identifier": "dct:identifier",
+    "ignore": "odrl:ignore",
+    "implies": "odrl:implies",
+    "inScheme": {
+      "@id": "skos:inScheme",
+      "@type": "@id"
+    },
+    "include": "odrl:include",
+    "includedIn": {
+      "@id": "odrl:includedIn",
+      "@type": "@id"
+    },
+    "index": "odrl:index",
+    "industry": "odrl:industry",
+    "inform": "odrl:inform",
+    "informationSensitivityClassification": {
+      "@id": "dprod:informationSensitivityClassification",
+      "@type": "@id"
+    },
+    "informedParty": "odrl:informedParty",
+    "informingParty": "odrl:informingParty",
+    "inheritAllowed": "odrl:inheritAllowed",
+    "inheritFrom": "odrl:inheritFrom",
+    "inheritRelation": "odrl:inheritRelation",
+    "inputDataset": {
+      "@id": "dprod:inputDataset",
+      "@type": "@id"
+    },
+    "inputPort": {
+      "@id": "dprod:inputPort",
+      "@type": "@id"
+    },
+    "install": "odrl:install",
+    "invalid": "odrl:invalid",
+    "isA": "odrl:isA",
+    "isAccessServiceOf": {
+      "@id": "dprod:isAccessServiceOf",
+      "@type": "@id"
+    },
+    "isAllOf": "odrl:isAllOf",
+    "isAnyOf": "odrl:isAnyOf",
+    "isDistributionOf": {
+      "@id": "dprod:isDistributionOf",
+      "@type": "@id"
+    },
+    "isMeasurementOf": "dqv:isMeasurementOf",
+    "isNoneOf": "odrl:isNoneOf",
+    "isPartOf": "odrl:isPartOf",
+    "issued": "dct:issued",
+    "label": "rdfs:label",
+    "language": "odrl:language",
+    "lease": "odrl:lease",
+    "leftOperand": {
+      "@id": "odrl:leftOperand",
+      "@type": "@vocab"
+    },
+    "lend": "odrl:lend",
+    "license": {
+      "@id": "dct:license",
+      "@type": "@id"
+    },
+    "lifecycleStatus": {
+      "@id": "dprod:lifecycleStatus",
+      "@type": "@id"
+    },
+    "lt": "odrl:lt",
+    "lteq": "odrl:lteq",
+    "media": "odrl:media",
+    "meteredTime": "odrl:meteredTime",
+    "modified": "dct:modified",
+    "modify": "odrl:modify",
+    "move": "odrl:move",
+    "neq": "odrl:neq",
+    "nextPolicy": "odrl:nextPolicy",
+    "not": {
+      "@id": "dprod:not",
+      "@type": "@id"
+    },
+    "objectOfDuty": {
+      "@id": "dprod:objectOfDuty",
+      "@type": "@id"
+    },
+    "obligation": {
+      "@id": "odrl:obligation",
+      "@type": "@id"
+    },
+    "obtainConsent": "odrl:obtainConsent",
+    "offerLifecycleStatus": {
+      "@id": "dprod:offerLifecycleStatus",
+      "@type": "@vocab"
+    },
+    "operand": "odrl:operand",
+    "operandProperty": {
+      "@id": "dprod:operandProperty",
+      "@type": "@vocab"
+    },
+    "operandSource": {
+      "@id": "dprod:operandSource",
+      "@type": "@vocab"
+    },
+    "operator": {
+      "@id": "odrl:operator",
+      "@type": "@vocab"
+    },
+    "or": {
+      "@id": "odrl:or",
+      "@type": "@id"
+    },
+    "output": "odrl:output",
+    "outputDataset": {
+      "@id": "dprod:outputDataset",
+      "@type": "@id"
+    },
+    "outputPort": {
+      "@id": "dprod:outputPort",
+      "@type": "@id"
+    },
+    "partOf": {
+      "@id": "odrl:partOf",
+      "@type": "@id"
+    },
+    "pay": "odrl:pay",
+    "payAmount": "odrl:payAmount",
+    "payeeParty": "odrl:payeeParty",
+    "percentage": "odrl:percentage",
+    "perm": "odrl:perm",
+    "permission": {
+      "@id": "odrl:permission",
+      "@type": "@id"
+    },
+    "play": "odrl:play",
+    "policyUsage": "odrl:policyUsage",
+    "prefLabel": "skos:prefLabel",
+    "present": "odrl:present",
+    "preview": "odrl:preview",
+    "print": "odrl:print",
+    "product": "odrl:product",
+    "profile": {
+      "@id": "odrl:profile",
+      "@type": "@id"
+    },
+    "prohibit": "odrl:prohibit",
+    "prohibition": {
+      "@id": "odrl:prohibition",
+      "@type": "@id"
+    },
+    "protocol": {
+      "@id": "dprod:protocol",
+      "@type": "@id"
+    },
+    "proximity": "odrl:proximity",
+    "publisher": {
+      "@id": "dct:publisher",
+      "@type": "@id"
+    },
+    "purpose": "dprod:purpose",
+    "read": "odrl:read",
+    "recipient": "odrl:recipient",
+    "refinement": {
+      "@id": "odrl:refinement",
+      "@type": "@id"
+    },
+    "relation": "odrl:relation",
+    "relativePosition": "odrl:relativePosition",
+    "relativeSize": "odrl:relativeSize",
+    "relativeSpatialPosition": "odrl:relativeSpatialPosition",
+    "relativeTemporalPosition": "odrl:relativeTemporalPosition",
+    "remedy": "odrl:remedy",
+    "reproduce": "odrl:reproduce",
+    "request": {
+      "@id": "dprod:request",
+      "@type": "@id"
+    },
+    "requestSource": "dprod:requestSource",
+    "resolution": "odrl:resolution",
+    "reviewPolicy": "odrl:reviewPolicy",
+    "rightOperand": "odrl:rightOperand",
+    "rightOperandReference": "odrl:rightOperandReference",
+    "schedule": {
+      "@id": "dprod:schedule",
+      "@type": "@id"
+    },
+    "scheduleExpression": "dprod:scheduleExpression",
+    "scheduleTimeZone": "dprod:scheduleTimeZone",
+    "scope": "odrl:scope",
+    "secondaryUse": "odrl:secondaryUse",
+    "securitySchemaType": {
+      "@id": "dprod:securitySchemaType",
+      "@type": "@id"
+    },
+    "sell": "odrl:sell",
+    "servesDataset": {
+      "@id": "dcat:servesDataset",
+      "@type": "@id"
+    },
+    "share": "odrl:share",
+    "shareAlike": "odrl:shareAlike",
+    "source": "odrl:source",
+    "spatial": {
+      "@id": "dct:spatial",
+      "@type": "@id"
+    },
+    "spatialCoordinates": "odrl:spatialCoordinates",
+    "state": {
+      "@id": "dprod:state",
+      "@type": "@id"
+    },
+    "stateSource": "dprod:stateSource",
+    "status": "odrl:status",
+    "stream": "odrl:stream",
+    "subjectOfDuty": {
+      "@id": "dprod:subjectOfDuty",
+      "@type": "@id"
+    },
+    "support": "odrl:support",
+    "synchronize": "odrl:synchronize",
+    "system": "odrl:system",
+    "systemDevice": "odrl:systemDevice",
+    "target": {
+      "@id": "odrl:target",
+      "@type": "@id"
+    },
+    "temporal": "dct:temporal",
+    "textToSpeech": "odrl:textToSpeech",
+    "timeInterval": "odrl:timeInterval",
+    "timedCount": "odrl:timedCount",
+    "title": "dct:title",
+    "trackedParty": "odrl:trackedParty",
+    "trackingParty": "odrl:trackingParty",
+    "transfer": "odrl:transfer",
+    "transform": "odrl:transform",
+    "translate": "odrl:translate",
+    "uid": "odrl:uid",
+    "undefined": "odrl:undefined",
+    "uninstall": "odrl:uninstall",
+    "unit": "odrl:unit",
+    "unitOfCount": "odrl:unitOfCount",
+    "use": "odrl:use",
+    "value": "dqv:value",
+    "version": "odrl:version",
+    "virtualLocation": "odrl:virtualLocation",
+    "wasRevisionOf": {
+      "@id": "prov:wasRevisionOf",
+      "@type": "@id"
+    },
+    "watermark": "odrl:watermark",
+    "write": "odrl:write",
+    "writeTo": "odrl:writeTo",
+    "xone": "odrl:xone"
+  }
+}

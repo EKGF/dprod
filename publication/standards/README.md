@@ -52,8 +52,8 @@ they do not freeze future edits. Imported fragment nodes also retain queryable
 ## CI artifacts
 
 The pull request workflow builds the selected specifications and website
-without deploying. The Pages workflow retains the publication bundles,
-documentation graphs and build record. Both workflows check the generated
+without deploying. The Pages workflow retains the documentation graph
+of each deployed build. Both workflows check the generated
 working draft for broken fragments, duplicate identifiers, legal notices
 and vocabulary coverage. See [the build guide](../PROJECT-SITE.md).
 

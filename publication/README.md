@@ -3,7 +3,7 @@
 The [project site and build guide](PROJECT-SITE.md) describes how the website,
 specifications, PDFs and data downloads are assembled for GitHub Pages.
 The [standards guide](standards/README.md) covers the draft content and editions.
-The publication manifest is `publications.json`. Each version has its own
+`definitions/develop.ttl` declares the versions. Each version has its own
 collector and target definitions under `definitions/`.
 
 ## Check a working tree
@@ -19,8 +19,9 @@ python -B dprod-contracts/validate.py
 git diff --check
 ```
 
-The build derives the prefixed and simple JSON-LD contexts with
-`scripts/jsonld_context.py`. The specification examples in `standards/`
+The prefixed and simple JSON-LD contexts in `contexts/` follow from the ontology.
+Write them again with `python scripts/jsonld_contexts.py` when it changes; a test
+fails when they are outdated. The specification examples in `standards/`
 and the files under `examples/` are validated with those contexts locally.
 
 ## GraphArch documentation preview

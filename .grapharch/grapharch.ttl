@@ -1,0 +1,15 @@
+@prefix ga: <https://ekgf.org/ontology/grapharch#> .
+
+# What `grapharch build` publishes at https://ekgf.org/dprod/: the project
+# website and the specification in its versions. Every other document of this
+# repository is left out of the website.
+<urn:dprod:overlay> a ga:SiteOverlay ;
+    ga:definitions "publication/definitions/develop.ttl", "publication/project-site.ttl" ;
+    ga:excludeSourcePath
+        "concept", "dprod-contracts", "examples", "ontology",
+        "tests",
+        "CLAUDE.md", "CONTRIBUTING.md", "README.md",
+        "publication/abstract.md", "publication/status.md",
+        "publication/contexts", "publication/diagrams", "publication/overview",
+        "publication/standards", "publication/tests",
+        "publication/PROJECT-SITE.md", "publication/README.md" .

@@ -43,5 +43,5 @@ class PublicationSourceTests(unittest.TestCase):
                 self.assertFalse((ROOT / retired).exists())
         for workflow in ('grapharch', 'grapharch-publication-build'):
             text = (ROOT / f'.github/workflows/{workflow}.yml').read_text()
-            self.assertLess(text.index('python scripts/central_publications.py'),
+            self.assertLess(text.index('mode: build\n'),
                             text.index('python tests/check_publication.py'))

@@ -31,11 +31,13 @@ git diff --check
   The historical edition uses `publication/definitions/main.ttl` and sources
   from `main`. Keep the original source references for imported prose.
 - Examples under `examples/` use the simple JSON-LD context. The two contexts
-  are derived by `scripts/jsonld_context.py` from each selected ontology.
+  in `publication/contexts/` follow from the ontology. Run
+  `python scripts/jsonld_contexts.py` with Python 3.13 when it changes.
+  Never change the frozen contexts in `publication/contexts/1.0/`.
   Tests expand the standalone and embedded examples using local contexts.
 - Regenerate the diagrams with `python publication/diagrams/render.py` (Typst and Fletcher; see `publication/standards/README.md`)
   from the repository root.
 
 [GraphArch publication](publication/PROJECT-SITE.md) describes the full build.
-It requires a clean committed revision available from GitHub. The source
+It reads the content of each version from Git, so commit changes first. The source
 validation suite can run against a working tree without building the website.
