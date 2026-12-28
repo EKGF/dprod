@@ -1,43 +1,87 @@
 # DPROD contributor guidance
 
-DPROD extends DCAT with an ontology, SHACL shapes and worked examples.
-Read [CONTRIBUTING.md](CONTRIBUTING.md) for the branch and ballot process.
-Open changes against `develop`. The `main` branch supplies the historical
-1.0 beta content.
+DPROD (Data Product Ontology) extends DCAT with an ontology, SHACL shapes and
+worked examples. The EKGF develops it as a proposed OMG standard.
+
+## Workflow
+
+- Read [CONTRIBUTING.md](CONTRIBUTING.md) for the issue, branch and ballot
+  process. GitHub Issues is the only backlog: never add plans, status tables
+  or issue lists to the repository.
+- Open changes against `develop`. The `main` branch holds the 1.0 beta, which
+  is still published from there.
+- Write conventional commit messages with a scope, such as
+  `fix(contracts): ...`. Say why the change was made.
+- Every push to `develop` publishes <https://ekgf.org/dprod/>. When its checks
+  pass, it also becomes the next patch release, with the Turtle files as assets.
+  Merge only what is ready for both.
+
+## Repository layout
+
+| Path | Content |
+| --- | --- |
+| `ontology/dprod/` | The core ontology, shapes and profile |
+| `dprod-contracts/` | The Data Contracts profile: ontology, shapes, examples and tests |
+| `examples/` | Worked examples, one folder each |
+| `publication/` | The specification text, project website, contexts and diagrams |
+| `.grapharch/grapharch.ttl` | Selects what GraphArch publishes |
+| `scripts/` | The JSON-LD context generator and the check of the deployed site |
+| `tests/` | Tests of the core model, examples and publication |
 
 ## Validation
 
 Use Python 3.13 and install `requirements.txt` in a virtual environment.
-Run these checks from the repository root.
+Another Python version can leave ODRL terms out of the JSON-LD contexts.
+Run these checks from the repository root. They read the working tree and do
+not need GraphArch.
 
 ```sh
-python -B -m unittest discover -s tests -v
-python -B -m unittest discover -s dprod-contracts/tests -v
-python -B -m unittest discover -s publication/tests -v
+python -B -m unittest discover -s tests
+python -B -m unittest discover -s dprod-contracts/tests
+python -B -m unittest discover -s publication/tests
 python -B dprod-contracts/validate.py
 git diff --check
 ```
 
-## Publication sources
+To see the website and check the rendered draft, commit first, because the
+build reads each version from Git. The working draft comes from the local
+`develop` branch, not from the branch that is checked out. The pull request
+workflow therefore points `develop` at the merged result in its own checkout.
+Do the same only in a separate clone.
 
-- Change core terms and constraints in `ontology/dprod/dprod-ontology.ttl`
-  and `ontology/dprod/dprod-shapes.ttl`. The draft namespace is
-  `https://ekgf.org/dprod/spec/develop/`. Contract terms share that namespace
-  and live with their shapes and profile declaration in `dprod-contracts/`.
-- Edit specification prose and worked models in `publication/standards/`.
-  The HTML and PDF editions share the legal disclosure in `legal.html`.
-  Edit project pages separately in `publication/project-site/`.
-- Register new inputs and their placements in `publication/definitions/develop.ttl`.
-  The historical edition uses `publication/definitions/main.ttl` and sources
-  from `main`. Keep the original source references for imported prose.
-- Examples under `examples/` use the simple JSON-LD context. The two contexts
-  in `publication/contexts/` follow from the ontology. Run
-  `python scripts/jsonld_contexts.py` with Python 3.13 when it changes.
-  Never change the frozen contexts in `publication/contexts/1.0/`.
-  Tests expand the standalone and embedded examples using local contexts.
-- Regenerate the diagrams with `python publication/diagrams/render.py` (Typst and Fletcher; see `publication/standards/README.md`)
-  from the repository root.
+```sh
+grapharch build . --output output/grapharch
+python tests/check_publication.py output/grapharch/site/spec/develop
+```
 
-[GraphArch publication](publication/PROJECT-SITE.md) describes the full build.
-It reads the content of each version from Git, so commit changes first. The source
-validation suite can run against a working tree without building the website.
+[PROJECT-SITE.md](publication/PROJECT-SITE.md) describes the build, the
+versions and their addresses.
+
+## Making changes
+
+- **Term or constraint**: change `dprod-ontology.ttl` and `dprod-shapes.ttl`
+  in `ontology/dprod/` together, and keep their descriptions the same. Contract
+  terms live in `dprod-contracts/`. Both use the draft namespace
+  `https://ekgf.org/dprod/spec/develop/`.
+- **JSON-LD contexts**: they follow from the ontology. After a change to it,
+  run `python scripts/jsonld_contexts.py` and commit `publication/contexts/`.
+  Never change `publication/contexts/1.0/`: those files are frozen.
+- **Specification text**: edit `publication/standards/`. The HTML and PDF
+  editions share the legal disclosure in `legal.html`. Keep the source
+  references of imported text.
+- **Project website**: edit `publication/project-site/`.
+- **Example**: add a folder with a `README.md` under `examples/`, written
+  against the simple context `dprod-simple.jsonld`, and list it in
+  `examples/README.md`. The tests expand every example, and fail on a term that
+  the context does not define.
+- **New published file**: declare its collector and placement in
+  `publication/definitions/develop.ttl`. Some tests count the examples and RDF
+  files, so update those too. `publication/definitions/main.ttl` is for the
+  1.0 beta.
+- **New document that is not for the website**: add its path to
+  `ga:excludeSourcePath` in `.grapharch/grapharch.ttl`.
+- **Diagram**: edit the Typst source in `publication/diagrams/`, run
+  `python publication/diagrams/render.py` and commit the SVG files. See the
+  [standards guide](publication/standards/README.md#editing-the-diagrams).
+- **Public address**: other sites use the existing ones. When a page or file
+  moves, keep its old address with `ga:routeAlias`.
