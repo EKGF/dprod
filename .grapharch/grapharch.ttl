@@ -1,4 +1,5 @@
 @prefix ga: <https://ekgf.org/ontology/grapharch#> .
+@prefix artgov: <https://ekgf.org/ontology/artifact-governance#> .
 
 # What `grapharch build` publishes at https://ekgf.org/dprod/: the project
 # website and the specification in its versions. Every other document of this
@@ -13,3 +14,7 @@
         "publication/contexts", "publication/diagrams", "publication/overview",
         "publication/standards", "publication/tests",
         "publication/PROJECT-SITE.md", "publication/README.md" .
+
+# Family "Ontologies", described in https://github.com/EKGF/.github/blob/main/.grapharch/families.ttl
+<https://github.com/EKGF/dprod> a artgov:Repository ;
+    artgov:inFamily <urn:uuid:a6e4a9b9-ef39-49f6-bda4-f6bc52a34143> .
