@@ -9,7 +9,7 @@
     ga:excludeSourcePath
         "concept", "dprod-contracts", "examples", "ontology",
         "tests",
-        "CLAUDE.md", "CONTRIBUTING.md", "README.md",
+        "AGENTS.md", "CLAUDE.md", "CONTRIBUTING.md", "README.md",
         "publication/abstract.md", "publication/status.md",
         "publication/contexts", "publication/diagrams", "publication/overview",
         "publication/standards", "publication/tests",
